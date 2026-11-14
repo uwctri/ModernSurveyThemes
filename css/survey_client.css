@@ -926,8 +926,13 @@ span.df {
 }
 
 /* Reset link for radios and checkboxes */
+.resetLinkParent,
+div[data-kind='reset-link'] {
+  margin-top: 6px !important;
+}
 .resetLinkParent a,
 div[data-kind='reset-link'] a {
+  display: inline-block !important;
   color: var(--ms-text-sec, #64748b) !important;
   font-size: 12px !important;
   text-decoration: none !important;
@@ -1501,34 +1506,68 @@ button.rc-autocomplete.ui-state-hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     margin-bottom: 10px;
 }
 
 .ms-cal-nav-btn {
     width: 28px;
     height: 28px;
+    padding: 0;
     border-radius: 50%;
     border: 1px solid var(--ms-card-border, #e2e8f0);
     background: none;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     color: var(--ms-text-sec, #64748b);
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1;
-    transition: background 0.12s;
+    line-height: 0;
+    transition: background 0.12s, color 0.12s;
+}
+
+.ms-cal-nav-btn svg {
+    display: block;
 }
 
 .ms-cal-nav-btn:hover {
     background: rgba(0, 0, 0, 0.07);
+    color: var(--ms-text-main, #1e293b);
 }
 
-.ms-cal-month-label {
-    font-size: 14px;
+.ms-cal-selects {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ms-cal-select {
+    appearance: auto;
+    height: 28px;
+    padding: 0 4px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--ms-text-main, #1e293b);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+}
+
+.ms-cal-select:hover {
+    background: var(--ms-section-bg, #f1f5f9);
+    border-color: var(--ms-card-border, #e2e8f0);
+}
+
+.ms-cal-select:focus {
+    outline: none;
+    border-color: var(--ms-primary, #3b82f6);
+    background: var(--ms-card-bg, #ffffff);
 }
 
 .ms-cal-dow-row {

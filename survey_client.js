@@ -597,11 +597,41 @@ $(() => {
     const buildCalSection = () => {
         const $cal = $('<div class="ms-picker-cal">')
 
-        const $nav  = $('<div class="ms-cal-nav">')
-        const $prev = $('<button class="ms-cal-nav-btn" type="button">').html('&#8249;').on('click', () => shiftMonth(-1))
-        const $lbl  = $('<span class="ms-cal-month-label">')
-        const $next = $('<button class="ms-cal-nav-btn" type="button">').html('&#8250;').on('click', () => shiftMonth(1))
-        $nav.append($prev, $lbl, $next)
+        const prevSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>'
+        const nextSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+
+        const $nav = $('<div class="ms-cal-nav">')
+        const $prev = $('<button class="ms-cal-nav-btn" type="button" aria-label="Previous month">').html(prevSvg).on('click', () => shiftMonth(-1))
+
+        const $selects = $('<div class="ms-cal-selects">')
+        const $monthSel = $('<select class="ms-cal-select ms-cal-month-select" aria-label="Month">')
+        MS_MONTH_NAMES.forEach((mName, idx) => {
+            $monthSel.append($('<option>').val(idx).text(mName))
+        })
+        $monthSel.on('change', function () {
+            msPickerSt.month = parseInt($(this).val(), 10)
+            const maxDay = new Date(msPickerSt.year, msPickerSt.month + 1, 0).getDate()
+            if (msPickerSt.day > maxDay) msPickerSt.day = maxDay
+            renderCalGrid()
+        })
+
+        const $yearSel = $('<select class="ms-cal-select ms-cal-year-select" aria-label="Year">')
+        const baseYear = new Date().getFullYear()
+        const minY = Math.min(baseYear - 120, msPickerSt.year - 10)
+        const maxY = Math.max(baseYear + 20, msPickerSt.year + 10)
+        for (let y = minY; y <= maxY; y++) {
+            $yearSel.append($('<option>').val(y).text(y))
+        }
+        $yearSel.on('change', function () {
+            msPickerSt.year = parseInt($(this).val(), 10)
+            const maxDay = new Date(msPickerSt.year, msPickerSt.month + 1, 0).getDate()
+            if (msPickerSt.day > maxDay) msPickerSt.day = maxDay
+            renderCalGrid()
+        })
+
+        $selects.append($monthSel, $yearSel)
+        const $next = $('<button class="ms-cal-nav-btn" type="button" aria-label="Next month">').html(nextSvg).on('click', () => shiftMonth(1))
+        $nav.append($prev, $selects, $next)
 
         const $dows = $('<div class="ms-cal-dow-row">')
         MS_DOW_LABELS.forEach(l => $dows.append($('<div class="ms-cal-dow">').text(l)))
@@ -617,7 +647,12 @@ $(() => {
     const renderCalGrid = () => {
         if (!msPickerSt || !$msPicker) return
         const { year, month, day } = msPickerSt
-        $msPicker.find('.ms-cal-month-label').text(`${MS_MONTH_NAMES[month]} ${year}`)
+        $msPicker.find('.ms-cal-month-select').val(month)
+        const $yearSel = $msPicker.find('.ms-cal-year-select')
+        if (!$yearSel.find(`option[value="${year}"]`).length) {
+            $yearSel.append($('<option>').val(year).text(year))
+        }
+        $yearSel.val(year)
         const $grid = $msPicker.find('#ms-cal-grid').empty()
         const today = new Date()
         const firstDay = new Date(year, month, 1).getDay()
