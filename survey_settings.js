@@ -717,6 +717,10 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
       let target = iframeDoc.body || iframeDoc.head
       if (!target) return
 
+      if (moduleObj && moduleObj.clientCssUrl && iframeDoc.head && !$(iframeDoc).find('#ms_preview_client_css').length) {
+        $(iframeDoc.head).append(`<link id="ms_preview_client_css" rel="stylesheet" type="text/css" href="${escapeHtml(moduleObj.clientCssUrl)}">`)
+      }
+
       let $style = $(iframeDoc).find('#ms_preview_injected_css')
       if (!$style.length) {
         $style = $('<style id="ms_preview_injected_css" type="text/css"></style>')
@@ -904,6 +908,9 @@ html body, body {
     } catch (e) {}
     if (moduleObj && moduleObj.fontsCssUrl && !linkTags.includes('fonts.css')) {
       linkTags += `\n<link rel="stylesheet" href="${escapeHtml(moduleObj.fontsCssUrl)}">`
+    }
+    if (moduleObj && moduleObj.clientCssUrl) {
+      linkTags += `\n<link rel="stylesheet" href="${escapeHtml(moduleObj.clientCssUrl)}">`
     }
 
     let modalHtml = previewModalContainerTemplate()

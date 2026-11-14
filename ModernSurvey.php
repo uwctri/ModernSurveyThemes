@@ -13,35 +13,73 @@ class ModernSurvey extends AbstractExternalModule
 {
     private $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     private $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    private $surveyAssetsInjected = false;
+    private $surveyCustomCss = null;
 
     public function redcap_every_page_top($project_id)
     {
-        if ($this->isPage('Surveys/edit_info.php') || $this->isPage('Surveys/create_survey.php'))
+        if ($this->isPage('Surveys/edit_info.php') || $this->isPage('Surveys/create_survey.php')) {
             $this->injectSurveySettingsAssets($project_id);
+        } elseif (($this->isPage('surveys/index.php') || $this->isPage('Surveys/index.php')) && !empty($_GET['s']) && $project_id) {
+            $customCss = $this->getSurveyCustomCss($project_id);
+            $this->injectSurveyClientAssets($customCss, true);
+        }
     }
 
     public function redcap_survey_page_top($project_id, $record, $instrument)
     {
-        $result = $this->query(
-            "SELECT custom_css FROM redcap_surveys WHERE project_id = ? AND form_name = ? LIMIT 1",
-            [$project_id, $instrument]
-        );
-        $row = $result ? $result->fetch_assoc() : null;
-        $customCss = $row['custom_css'] ?? '';
+        $customCss = $this->getSurveyCustomCss($project_id, $instrument);
+        $this->injectSurveyClientAssets($customCss, false);
+    }
 
-        if (strpos($customCss, 'Modern Survey') === false)
+    private function getSurveyCustomCss($project_id, $instrument = null)
+    {
+        if ($this->surveyCustomCss !== null) {
+            return $this->surveyCustomCss;
+        }
+
+        if ($instrument) {
+            $result = $this->query(
+                "SELECT custom_css FROM redcap_surveys WHERE project_id = ? AND form_name = ? LIMIT 1",
+                [$project_id, $instrument]
+            );
+        } elseif (!empty($_GET['s'])) {
+            $result = $this->query(
+                "SELECT s.custom_css FROM redcap_surveys_participants p INNER JOIN redcap_surveys s ON s.survey_id = p.survey_id WHERE p.hash = ? AND s.project_id = ? LIMIT 1",
+                [$_GET['s'], $project_id]
+            );
+        } else {
+            $result = null;
+        }
+
+        $row = $result ? $result->fetch_assoc() : null;
+        $this->surveyCustomCss = $row['custom_css'] ?? '';
+        return $this->surveyCustomCss;
+    }
+
+    private function injectSurveyClientAssets($customCss, $includeEarlyThemeCss = false)
+    {
+        if ($this->surveyAssetsInjected || strpos($customCss, 'Modern Survey') === false) {
             return;
+        }
+        $this->surveyAssetsInjected = true;
 
         $fontsCssUrl = $this->getUrl('fonts/fonts.css');
         $clientCssUrl = $this->getUrl('css/survey_client.css');
         $criticalCss = '';
-        if (preg_match('/(:root\s*\{[^}]+\})/s', $customCss, $rootMatches))
+        if (preg_match('/(:root\s*\{[^}]+\})/s', $customCss, $rootMatches)) {
             $criticalCss .= $rootMatches[1] . "\n";
-        if (preg_match('/(body\s*\{[^}]+\})/s', $customCss, $bodyMatches))
+        }
+        if (preg_match('/(body\s*\{[^}]+\})/s', $customCss, $bodyMatches)) {
             $criticalCss .= $bodyMatches[1] . "\n";
+        }
 
         echo "<link rel='stylesheet' type='text/css' href='{$fontsCssUrl}'>\n";
         echo "<link rel='stylesheet' id='ms-client-styles' type='text/css' href='{$clientCssUrl}'>\n";
+        if ($includeEarlyThemeCss) {
+            $safeThemeCss = strip_tags($customCss);
+            echo "<style id='ms-early-theme-css'>\n{$safeThemeCss}\n</style>\n";
+        }
         echo "<style id='ms-fouc-guard'>
                 {$criticalCss}
                 html body #pagecontainer {
@@ -53,6 +91,15 @@ class ModernSurvey extends AbstractExternalModule
                     opacity: 1;
                 }
               </style>\n";
+        echo "<script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    if (!document.getElementById('questiontable')) {
+                        var pc = document.getElementById('pagecontainer');
+                        if (pc) pc.classList.add('modern-survey-ready');
+                        if (document.body) document.body.classList.add('modern-survey-ready');
+                    }
+                });
+              </script>\n";
     }
 
     public function redcap_survey_page()
@@ -97,6 +144,7 @@ class ModernSurvey extends AbstractExternalModule
 
         // Output stylesheet, themes data on JSMO, and main JavaScript
         $cssUrl = $this->getUrl('css/survey_settings.css');
+        $clientCssUrl = $this->getUrl('css/survey_client.css');
         $jsUrl = $this->getUrl('survey_settings.js');
 
         echo "<link rel='stylesheet' type='text/css' href='{$fontsCssUrl}'>\n";
@@ -104,6 +152,7 @@ class ModernSurvey extends AbstractExternalModule
         echo "<script type='text/javascript'>\n";
         echo "  {$jsObject}.themes = {$jsonData};\n";
         echo "  {$jsObject}.fontsCssUrl = '{$fontsCssUrl}';\n";
+        echo "  {$jsObject}.clientCssUrl = '{$clientCssUrl}';\n";
         echo "  {$jsObject}.fileRepoEnabled = " . ($fileRepoEnabled ? 'true' : 'false') . ";\n";
         echo "</script>\n";
         echo "<script type='text/javascript' src='{$jsUrl}'></script>\n";

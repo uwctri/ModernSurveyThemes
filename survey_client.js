@@ -1,7 +1,4 @@
 $(() => {
-    // Only run on survey forms with #questiontable
-    if (!$('#questiontable').length) return
-
     // Bail immediately if Modern Survey Theme is not applied to this survey
     let hasModernTheme = false
     $('style').each((i, el) => {
@@ -13,9 +10,12 @@ $(() => {
     })
     if (!hasModernTheme) return
 
-    // Reveal container cleanly once theme is verified
+    // Reveal container cleanly once theme is verified (even on non-form survey pages)
     $('#pagecontainer').addClass('modern-survey-ready')
     $('body').addClass('modern-survey-ready')
+
+    // Only run form-specific enhancements on survey forms with #questiontable
+    if (!$('#questiontable').length) return
 
     // Align visible right vertical radio buttons and checkboxes flush with other fields
     $('#questiontable .choicevert:not(.hidden)').css({ 'margin-left': '0', 'text-indent': '0' })
@@ -203,6 +203,14 @@ $(() => {
 
     // Run initial sync
     syncSurveyDropdowns()
+
+    // Keep autocomplete toggle chevron in sync when menu opens or closes via outside click/blur/Esc/selection
+    $(document).on('autocompleteopen', 'input.rc-autocomplete', function () {
+        $(this).closest('.rc-autocomplete-wrapper, .nowrap').find('button.rc-autocomplete').attr('listopen', '1')
+    })
+    $(document).on('autocompleteclose', 'input.rc-autocomplete', function () {
+        $(this).closest('.rc-autocomplete-wrapper, .nowrap').find('button.rc-autocomplete').attr('listopen', '0')
+    })
 
     // Hook into REDCap branching logic evaluations if present
     if (typeof window.doBranching === 'function') {
@@ -598,6 +606,22 @@ $(() => {
     }
 
     // ─── Intercept REDCap Date Validation & Cleaning ────────────────────────
+    let msLastFailedValidationEl = null
+    let msValidationFocusTimer = null
+
+    $(document).on('dialogclose', '#redcapValidationErrorPopup, .simpleDialog', function () {
+        if (!msLastFailedValidationEl) return
+        const targetEl = msLastFailedValidationEl
+        msLastFailedValidationEl = null
+        clearTimeout(msValidationFocusTimer)
+        // Defer past jQuery UI Dialog's synchronous opener.focus() so Tab-triggered errors stay in the failed field
+        setTimeout(() => {
+            if (targetEl && document.body.contains(targetEl)) {
+                $(targetEl).focus()
+            }
+        }, 0)
+    })
+
     const wrapREDCapValidation = () => {
         if (typeof window.redcap_validate === 'function' && !window.redcap_validate._ms_wrapped) {
             const orig_redcap_validate = window.redcap_validate
@@ -612,7 +636,17 @@ $(() => {
                         }
                     }
                 }
-                return orig_redcap_validate.apply(this, arguments)
+                const result = orig_redcap_validate.apply(this, arguments)
+                if (result === false && ob && (returnFocus === undefined || returnFocus === null || returnFocus == 1)) {
+                    msLastFailedValidationEl = ob
+                    clearTimeout(msValidationFocusTimer)
+                    msValidationFocusTimer = setTimeout(() => {
+                        if (!$('#redcapValidationErrorPopup:visible, .simpleDialog:visible').length) {
+                            msLastFailedValidationEl = null
+                        }
+                    }, 1000)
+                }
+                return result
             }
             window.redcap_validate._ms_wrapped = true
         }
