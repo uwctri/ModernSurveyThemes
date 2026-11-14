@@ -4,6 +4,7 @@ namespace UWMadison\ModernSurvey;
 
 use ExternalModules\AbstractExternalModule;
 use REDCap;
+use Survey;
 use Files;
 use FileRepository;
 use Project;
@@ -19,7 +20,7 @@ class ModernSurvey extends AbstractExternalModule
     public function redcap_every_page_top($project_id)
     {
         if ($this->isPage('Surveys/edit_info.php') || $this->isPage('Surveys/create_survey.php')) {
-            $this->injectSurveySettingsAssets($project_id);
+            $this->injectSurveySettingsAssets();
         } elseif (($this->isPage('surveys/index.php') || $this->isPage('Surveys/index.php')) && !empty($_GET['s']) && $project_id) {
             $customCss = $this->getSurveyCustomCss($project_id);
             $this->injectSurveyClientAssets($customCss, true);
@@ -30,6 +31,34 @@ class ModernSurvey extends AbstractExternalModule
     {
         $customCss = $this->getSurveyCustomCss($project_id, $instrument);
         $this->injectSurveyClientAssets($customCss, false);
+    }
+
+    public function redcap_survey_page($project_id, $record, $instrument)
+    {
+        if ($this->surveyAssetsInjected && $instrument) {
+            $res = $this->query(
+                "SELECT question_by_section FROM redcap_surveys WHERE project_id = ? AND form_name = ? LIMIT 1",
+                [$project_id, $instrument]
+            );
+            $row = $res ? $res->fetch_assoc() : null;
+            $qBySec = (int)($row['question_by_section'] ?? 0);
+            list(, $totalPages) = Survey::getPageFields($instrument, $qBySec);
+            $currentPage = max(1, (int)($_GET['__page__'] ?? $_POST['__page__'] ?? 1));
+            $pageInfoJson = json_encode([
+                'currentPage' => $currentPage,
+                'totalPages' => (int)$totalPages
+            ]);
+            echo "<script type='text/javascript'>window.msSurveyPageInfo = {$pageInfoJson};</script>\n";
+        }
+        $clientJsUrl = $this->getUrl('survey_client.js');
+        echo "<script type='text/javascript' src='{$clientJsUrl}'></script>\n";
+    }
+
+    public function redcap_module_ajax($action, $payload, $project_id)
+    {
+        if ($action === 'upload_bg_image')
+            return $this->handleBackgroundUpload($payload, $project_id);
+        return null;
     }
 
     private function getSurveyCustomCss($project_id, $instrument = null)
@@ -100,19 +129,6 @@ class ModernSurvey extends AbstractExternalModule
                     }
                 });
               </script>\n";
-    }
-
-    public function redcap_survey_page()
-    {
-        $clientJsUrl = $this->getUrl('survey_client.js');
-        echo "<script type='text/javascript' src='{$clientJsUrl}'></script>\n";
-    }
-
-    public function redcap_module_ajax($action, $payload, $project_id)
-    {
-        if ($action === 'upload_bg_image')
-            return $this->handleBackgroundUpload($payload, $project_id);
-        return null;
     }
 
     private function injectSurveySettingsAssets()

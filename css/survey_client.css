@@ -99,45 +99,9 @@ html body #pagecontainer,
   line-height: 1 !important;
 }
 
-.survey-titlebar__right button,
-.survey-titlebar__right button:hover,
-.survey-titlebar__right button:focus,
-.survey-titlebar__right button:active,
-.survey-titlebar__right a,
-.survey-titlebar__right a:hover,
-.survey-titlebar__right a:focus,
-.survey-titlebar__right a:active,
-.survey-titlebar__right .btn-link,
-.survey-titlebar__right .btn-link:hover,
-.survey-titlebar__right .btn-link:focus,
-.survey-titlebar__right .increaseFont,
-.survey-titlebar__right .decreaseFont,
-.survey-titlebar__right .increaseFont *,
-.survey-titlebar__right .decreaseFont * {
-  text-decoration: none !important;
-}
-
 .survey-titlebar__right .font-resize-header span {
   font-family: system-ui, -apple-system, sans-serif !important;
   line-height: 1 !important;
-}
-
-.survey-titlebar__right button,
-.survey-titlebar__right button:hover,
-.survey-titlebar__right button:focus,
-.survey-titlebar__right button:active,
-.survey-titlebar__right a,
-.survey-titlebar__right a:hover,
-.survey-titlebar__right a:focus,
-.survey-titlebar__right a:active,
-.survey-titlebar__right .btn-link,
-.survey-titlebar__right .btn-link:hover,
-.survey-titlebar__right .btn-link:focus,
-.survey-titlebar__right .increaseFont,
-.survey-titlebar__right .decreaseFont,
-.survey-titlebar__right .increaseFont *,
-.survey-titlebar__right .decreaseFont * {
-  text-decoration: none !important;
 }
 
 .survey-titlebar__right .font-resize-header span:nth-child(1) {
@@ -145,45 +109,11 @@ html body #pagecontainer,
   color: var(--ms-text-main, #334155) !important;
   font-weight: 800 !important;
 }
-.survey-titlebar__right button,
-.survey-titlebar__right button:hover,
-.survey-titlebar__right button:focus,
-.survey-titlebar__right button:active,
-.survey-titlebar__right a,
-.survey-titlebar__right a:hover,
-.survey-titlebar__right a:focus,
-.survey-titlebar__right a:active,
-.survey-titlebar__right .btn-link,
-.survey-titlebar__right .btn-link:hover,
-.survey-titlebar__right .btn-link:focus,
-.survey-titlebar__right .increaseFont,
-.survey-titlebar__right .decreaseFont,
-.survey-titlebar__right .increaseFont *,
-.survey-titlebar__right .decreaseFont * {
-  text-decoration: none !important;
-}
 
 .survey-titlebar__right .font-resize-header span:nth-child(2) {
   font-size: 12px !important;
   color: var(--ms-text-sec, #64748b) !important;
   font-weight: 700 !important;
-}
-.survey-titlebar__right button,
-.survey-titlebar__right button:hover,
-.survey-titlebar__right button:focus,
-.survey-titlebar__right button:active,
-.survey-titlebar__right a,
-.survey-titlebar__right a:hover,
-.survey-titlebar__right a:focus,
-.survey-titlebar__right a:active,
-.survey-titlebar__right .btn-link,
-.survey-titlebar__right .btn-link:hover,
-.survey-titlebar__right .btn-link:focus,
-.survey-titlebar__right .increaseFont,
-.survey-titlebar__right .decreaseFont,
-.survey-titlebar__right .increaseFont *,
-.survey-titlebar__right .decreaseFont * {
-  text-decoration: none !important;
 }
 
 .survey-titlebar__right .font-resize-header span:nth-child(3) {
@@ -503,18 +433,6 @@ html body #pagecontainer,
   box-shadow: 0 0 0 3.5px var(--ms-focus-ring, rgba(59, 130, 246, 0.22)) !important;
 }
 
-#questiontable select:not(.rc-autocomplete).rc-autocomplete,
-#questiontable select:not(.rc-autocomplete).x-form-field.rc-autocomplete,
-#questiontable select:not(.rc-autocomplete).x-form-text.rc-autocomplete,
-select.rc-autocomplete {
-  display: none !important;
-}
-
-td.data:has(select.rc-autocomplete) span[data-kind='field-value'] > span::after,
-td.data:has(select.rc-autocomplete) span::after {
-  display: none !important;
-}
-
 /* Hide original select when autocomplete is active */
 #questiontable select.rc-autocomplete,
 #questiontable select.x-form-field.rc-autocomplete,
@@ -731,24 +649,28 @@ ul.ui-autocomplete.ui-menu {
   max-height: 280px !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   z-index: 99999 !important;
   list-style: none !important;
   font-family: inherit !important;
 }
 
-/* Scrollbar */
+/* Hide Scrollbar */
 ul.ui-autocomplete.ui-menu::-webkit-scrollbar {
-  width: 6px !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
-ul.ui-autocomplete.ui-menu::-webkit-scrollbar-track {
-  background: transparent !important;
+
+/* Search-only autocomplete (>= 1000 options: REDCap hard cutoff) */
+#questiontable .rc-autocomplete-wrapper.ms-ac-search-only button.rc-autocomplete,
+.rc-autocomplete-wrapper.ms-ac-search-only button.rc-autocomplete {
+  display: none !important;
 }
-ul.ui-autocomplete.ui-menu::-webkit-scrollbar-thumb {
-  background: var(--ms-input-border, var(--ms-input-border, #cbd5e1)) !important;
-  border-radius: 9999px !important;
-}
-ul.ui-autocomplete.ui-menu::-webkit-scrollbar-thumb:hover {
-  background: var(--ms-text-sec, var(--ms-text-sec, #94a3b8)) !important;
+#questiontable .rc-autocomplete-wrapper.ms-ac-search-only input.rc-autocomplete,
+.rc-autocomplete-wrapper.ms-ac-search-only input.rc-autocomplete {
+  border-radius: var(--ms-radius, 10px) !important;
 }
 
 /* List Item */
@@ -1312,12 +1234,17 @@ input.calc {
   color: var(--ms-primary, #3b82f6) !important;
   border: 1px dashed var(--ms-input-border, #cbd5e1) !important;
   border-radius: 8px !important;
+  cursor: not-allowed !important;
+  caret-color: transparent !important;
 }
-.\@READONLY-SURVEY input, .\@READONLY-SURVEY textarea, .\@READONLY-SURVEY select, input[readonly] {
+.\@READONLY-SURVEY input, .\@READONLY-SURVEY textarea, .\@READONLY-SURVEY select,
+input[readonly], textarea[readonly],
+#questiontable input:disabled, #questiontable textarea:disabled, #questiontable select:disabled {
   background-color: var(--ms-section-bg, #f1f5f9) !important;
   opacity: 0.85;
   border-style: dashed !important;
-  cursor: not-allowed;
+  cursor: not-allowed !important;
+  caret-color: transparent !important;
 }
 
 #questiontable tr.surveysubmit > td,
@@ -2184,70 +2111,245 @@ body:has(.modern-survey-ready) .ui-widget-overlay {
 }
 
 .ui-dialog:has(#redcapValidationErrorPopup),
-.ui-dialog:has(.simpleDialog.ui-dialog-content) {
+.ui-dialog:has(.simpleDialog.ui-dialog-content),
+.ui-dialog.ms-validation-dialog {
   background: var(--ms-card-bg, #ffffff) !important;
   backdrop-filter: var(--ms-card-backdrop, none) !important;
   -webkit-backdrop-filter: var(--ms-card-backdrop, none) !important;
   border: 1px solid var(--ms-card-border, #e2e8f0) !important;
   border-radius: var(--ms-radius, 16px) !important;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.24) !important;
   padding: 0 !important;
   overflow: hidden !important;
+  max-width: min(460px, 92vw) !important;
   font-family: var(--ms-font-family, system-ui, -apple-system, sans-serif) !important;
 }
 
+.ui-dialog.ms-validation-dialog,
+.ui-dialog:has(#redcapValidationErrorPopup) {
+  border-top: 3.5px solid #ef4444 !important;
+}
+
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-titlebar,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-titlebar {
-  background: var(--ms-section-bg, #f1f5f9) !important;
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-titlebar,
+.ui-dialog.ms-validation-dialog .ui-dialog-titlebar {
+  background: transparent !important;
   background-image: none !important;
   border: none !important;
   border-bottom: 1px solid var(--ms-divider, #e2e8f0) !important;
-  padding: 14px 20px !important;
+  padding: 15px 20px 13px !important;
   color: var(--ms-title, #0f172a) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.ui-dialog.ms-validation-dialog .ui-dialog-titlebar-close,
+.ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-titlebar-close {
+  display: none !important;
 }
 
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-title,
 .ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-title,
+.ui-dialog.ms-validation-dialog .ui-dialog-title,
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-title span,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-title span {
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-title span,
+.ui-dialog.ms-validation-dialog .ui-dialog-title span {
   color: var(--ms-title, #0f172a) !important;
-  font-size: 15px !important;
+  font-size: 15.5px !important;
   font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+}
+
+.ms-val-title-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #ef4444 !important;
+  flex-shrink: 0 !important;
 }
 
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-content,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-content {
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-content,
+.ui-dialog.ms-validation-dialog .ui-dialog-content {
   background: transparent !important;
   color: var(--ms-text-main, #1e293b) !important;
-  padding: 18px 20px !important;
+  padding: 18px 22px 20px !important;
   font-size: 14.5px !important;
   line-height: 1.6 !important;
 }
 
+.ui-dialog.ms-validation-dialog .fvallab,
+.ui-dialog:has(#redcapValidationErrorPopup) .fvallab {
+  margin-top: 12px !important;
+  padding: 10px 14px !important;
+  background: var(--ms-section-bg, #f1f5f9) !important;
+  border-left: 3px solid var(--ms-primary, #3b82f6) !important;
+  border-radius: 6px !important;
+  color: var(--ms-text-sec, #475569) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonpane,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane {
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane,
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonpane {
   background: transparent !important;
   border-top: 1px solid var(--ms-divider, #e2e8f0) !important;
   padding: 12px 20px !important;
   margin: 0 !important;
 }
 
+.ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonset,
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonset,
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonset {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  float: none !important;
+}
+
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonpane button,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane button {
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane button,
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonpane button {
   background: var(--ms-primary, #3b82f6) !important;
   background-image: none !important;
   color: #ffffff !important;
-  border: none !important;
+  border: 1.5px solid transparent !important;
   border-radius: calc(var(--ms-radius, 12px) * 0.6) !important;
   padding: 8px 18px !important;
+  margin: 0 !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   box-shadow: 0 2px 6px var(--ms-primary-shadow, rgba(59, 130, 246, 0.25)) !important;
-  transition: background-color 0.15s ease !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
 }
 
 .ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonpane button:hover,
-.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane button:hover {
+.ui-dialog:has(.simpleDialog.ui-dialog-content) .ui-dialog-buttonpane button:hover,
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonpane button:hover {
   background: var(--ms-primary-hover, #2563eb) !important;
+}
+
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonpane button.ms-val-clear-btn,
+.ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonpane button.ms-val-clear-btn {
+  background: transparent !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  border: 1.5px solid var(--ms-input-border, #cbd5e1) !important;
+  box-shadow: none !important;
+}
+
+.ui-dialog.ms-validation-dialog .ui-dialog-buttonpane button.ms-val-clear-btn:hover,
+.ui-dialog:has(#redcapValidationErrorPopup) .ui-dialog-buttonpane button.ms-val-clear-btn:hover {
+  background: var(--ms-section-bg, #f1f5f9) !important;
+  border-color: var(--ms-text-sec, #64748b) !important;
+}
+
+/* ─── Admin Controls Bar (#admin-controls-div: Auto-fill Survey & DQT) ─── */
+#pagecontainer #admin-controls-div,
+#admin-controls-div {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  text-align: right !important;
+  box-sizing: border-box !important;
+}
+
+#admin-controls-div br {
+  display: none !important;
+}
+
+#admin-controls-div a,
+#admin-controls-div a.btn,
+#admin-controls-div #auto-fill-btn,
+#admin-controls-div #dqt-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 14px !important;
+  margin: 0 0 0 8px !important;
+  border-radius: 9999px !important;
+  background: var(--ms-card-bg, #ffffff) !important;
+  backdrop-filter: var(--ms-card-backdrop, none) !important;
+  -webkit-backdrop-filter: var(--ms-card-backdrop, none) !important;
+  border: 1px solid var(--ms-card-border, #e2e8f0) !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  transition: all 0.15s ease !important;
+}
+
+#admin-controls-div a:hover,
+#admin-controls-div a.btn:hover,
+#admin-controls-div #auto-fill-btn:hover,
+#admin-controls-div #dqt-btn:hover {
+  background: var(--ms-primary, #3b82f6) !important;
+  border-color: var(--ms-primary, #3b82f6) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px var(--ms-primary-shadow, rgba(59, 130, 246, 0.25)) !important;
+  text-decoration: none !important;
+}
+
+#admin-controls-div a i,
+#admin-controls-div a:hover i {
+  color: inherit !important;
+}
+
+/* ─── Multi-Page Survey Progress Bar ─── */
+#container:has(.ms-progress-wrap) #surveypagenum {
+  display: none !important;
+}
+
+.ms-progress-wrap {
+  padding: 12px 28px 14px !important;
+  background: var(--ms-section-bg, #f1f5f9) !important;
+  border-bottom: 1px solid var(--ms-divider, #e2e8f0) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+.ms-progress-meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ms-text-sec, #64748b) !important;
+}
+
+.ms-progress-pct {
+  color: var(--ms-primary, #3b82f6) !important;
+  font-weight: 700 !important;
+}
+
+.ms-progress-track {
+  width: 100% !important;
+  height: 7px !important;
+  background: var(--ms-slider-track, #e2e8f0) !important;
+  border-radius: 9999px !important;
+  overflow: hidden !important;
+}
+
+.ms-progress-fill {
+  height: 100% !important;
+  background: var(--ms-primary, #3b82f6) !important;
+  border-radius: 9999px !important;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 0 8px var(--ms-primary-shadow, rgba(59, 130, 246, 0.3)) !important;
 }

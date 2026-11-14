@@ -10,6 +10,12 @@ $(() => {
     })
     if (!hasModernTheme) return
 
+    // Move REDCap admin controls (#admin-controls-div) above #container so it doesn't sit in a 2nd column
+    const $adminControls = $('#admin-controls-div')
+    if ($adminControls.length && $('#container').length) {
+        $('#container').before($adminControls)
+    }
+
     // Reveal container cleanly once theme is verified (even on non-form survey pages)
     $('#pagecontainer').addClass('modern-survey-ready')
     $('body').addClass('modern-survey-ready')
@@ -21,6 +27,16 @@ $(() => {
     $('#questiontable .choicevert:not(.hidden)').css({ 'margin-left': '0', 'text-indent': '0' })
     $('#questiontable .choicevert.hidden, #questiontable .choicehoriz.hidden').hide()
     $('#questiontable div.enhancedchoice label').css({ 'margin': '0' })
+
+    // Prevent cursor/focus from ever entering disabled, readonly, or calculated fields
+    const NON_EDITABLE_SELECTOR = 'input.calc, input[readonly], textarea[readonly], .\\@READONLY-SURVEY input, .\\@READONLY-SURVEY textarea, .\\@READONLY-SURVEY select, :disabled'
+    $('#questiontable').find(NON_EDITABLE_SELECTOR).attr('tabindex', '-1')
+    $('#questiontable').on('mousedown', NON_EDITABLE_SELECTOR, (e) => {
+        e.preventDefault()
+    })
+    $('#questiontable').on('focusin', NON_EDITABLE_SELECTOR, function () {
+        this.blur()
+    })
 
     // Ensure expand link container matches textarea if textarea has full width
     const alignExpandLinks = () => {
@@ -74,14 +90,20 @@ $(() => {
         let $input = $tr.find(`#rc-ac-input_${name}`)
         if (!$input.length) return
 
+        const isSearchOnly = $select.find('option').length >= 1000
         let $wrapper = $input.closest('.nowrap')
         if ($wrapper.length) {
             $wrapper.addClass('rc-autocomplete-wrapper')
+            if (isSearchOnly) {
+                $wrapper.addClass('ms-ac-search-only')
+            }
         }
 
         // Clear inline pixel width set by REDCap JS so flexbox stretches cleanly to container
         $input.css('width', '')
-        if (!$input.attr('placeholder')) {
+        if (isSearchOnly) {
+            $input.attr('placeholder', 'Type to search...')
+        } else if (!$input.attr('placeholder')) {
             $input.attr('placeholder', AUTOCOMPLETE_PLACEHOLDER)
         }
     }
@@ -118,7 +140,12 @@ $(() => {
             $select.parent('span').hide()
         }
 
+        const isSearchOnly = $select.find('option').length >= 1000
         let $wrapper = $(autocompleteWrapperTemplate(name, aria, window.app_path_images))
+        if (isSearchOnly) {
+            $wrapper.addClass('ms-ac-search-only')
+            $wrapper.find('input').attr('placeholder', 'Type to search...')
+        }
 
         if (currentText) {
             $wrapper.find('input').val(currentText).attr('value', currentText)
@@ -204,6 +231,37 @@ $(() => {
     // Run initial sync
     syncSurveyDropdowns()
 
+    // Ensure a 2nd click on button.rc-autocomplete always closes an open menu instead of blurring and re-opening
+    document.addEventListener('mousedown', (e) => {
+        const btn = e.target.closest('button.rc-autocomplete')
+        if (!btn) return
+        e.preventDefault()
+        const $btn = $(btn)
+        const $input = $btn.closest('.rc-autocomplete-wrapper, .nowrap').find('input.rc-autocomplete')
+        const isOpen = $input.length && $input.data('ui-autocomplete')
+            ? $input.autocomplete('widget').is(':visible')
+            : $('.ui-autocomplete:visible').length > 0
+        $btn.data('msWasOpen', isOpen)
+    }, true)
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.rc-autocomplete')
+        if (!btn) return
+        const $btn = $(btn)
+        if (!$btn.data('msWasOpen')) return
+        $btn.data('msWasOpen', false)
+        const $input = $btn.closest('.rc-autocomplete-wrapper, .nowrap').find('input.rc-autocomplete')
+        if ($input.length && $input.data('ui-autocomplete')) {
+            $input.autocomplete('close')
+        } else {
+            $('.ui-autocomplete').hide()
+        }
+        $btn.attr('listopen', '0')
+        e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+    }, true)
+
     // Keep autocomplete toggle chevron in sync when menu opens or closes via outside click/blur/Esc/selection
     $(document).on('autocompleteopen', 'input.rc-autocomplete', function () {
         $(this).closest('.rc-autocomplete-wrapper, .nowrap').find('button.rc-autocomplete').attr('listopen', '1')
@@ -212,12 +270,130 @@ $(() => {
         $(this).closest('.rc-autocomplete-wrapper, .nowrap').find('button.rc-autocomplete').attr('listopen', '0')
     })
 
+    // ─── Multi-Page Progress Bar ──────────────────────────────────────────────
+    const isProgressBarEnabled = () => {
+        let enabled = false
+        $('style').each((i, el) => {
+            const content = $(el).text()
+            if (content && /Modern Survey ProgressBar:\s*show:\s*on/i.test(content)) {
+                enabled = true
+                return false
+            }
+        })
+        return enabled
+    }
+
+    const getSurveyPageInfo = () => {
+        if (window.msSurveyPageInfo && window.msSurveyPageInfo.totalPages) {
+            return {
+                currentPage: Math.max(1, parseInt(window.msSurveyPageInfo.currentPage, 10) || 1),
+                totalPages: parseInt(window.msSurveyPageInfo.totalPages, 10) || 1
+            }
+        }
+        const pageTxt = $('#surveypagenum').text() || ''
+        const m = pageTxt.match(/(\d+)\D+(\d+)/)
+        if (m) {
+            return { currentPage: parseInt(m[1], 10) || 1, totalPages: parseInt(m[2], 10) || 1 }
+        }
+        return { currentPage: 1, totalPages: 1 }
+    }
+
+    let updateProgressBar = () => {}
+
+    const initProgressBar = () => {
+        if (!isProgressBarEnabled()) return
+        const { currentPage, totalPages } = getSurveyPageInfo()
+        if (totalPages <= 1) return
+
+        const $bar = $(`
+            <div class="ms-progress-wrap" id="ms-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="ms-progress-meta">
+                    <span class="ms-progress-page">Page ${currentPage} of ${totalPages}</span>
+                    <span class="ms-progress-pct">0%</span>
+                </div>
+                <div class="ms-progress-track">
+                    <div class="ms-progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        `)
+
+        if ($('#surveytitlelogo').length) {
+            $('#surveytitlelogo').after($bar)
+        } else if ($('#container').length) {
+            $('#container').prepend($bar)
+        } else {
+            return
+        }
+
+        const isRowAnswered = ($row) => {
+            if ($row.find('input[type="radio"]:checked, input[type="checkbox"]:checked').length > 0) return true
+            let answered = false
+            $row.find('select').each(function () {
+                const v = $(this).val()
+                if (v !== '' && v !== null && v !== undefined) { answered = true; return false }
+            })
+            if (answered) return true
+            $row.find('input:not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"]):not([type="hidden"]):not(.rc-autocomplete), textarea').each(function () {
+                if (($(this).val() || '').trim() !== '') { answered = true; return false }
+            })
+            if (answered) return true
+            // Slider or file/signature hidden value
+            if ($row.find('input.sldrnum').filter((_, el) => ($(el).val() || '').trim() !== '').length > 0) return true
+            if ($row.find('.fileuploadlink:visible').length > 0) return true
+            return false
+        }
+
+        let pbRaf = null
+        const scheduleProgressUpdate = () => {
+            if (pbRaf) cancelAnimationFrame(pbRaf)
+            pbRaf = requestAnimationFrame(() => {
+                pbRaf = null
+                runProgressUpdate()
+            })
+        }
+
+        const runProgressUpdate = () => {
+            const $rows = $('#questiontable > tbody > tr[id$="-tr"]').filter(function () {
+                const $r = $(this)
+                const id = $r.attr('id') || ''
+                if (id.endsWith('_complete-tr')) return false
+                if ($r.css('display') === 'none' || $r.hasClass('hidden')) return false
+                // Exclude descriptive-only rows that have no answerable controls
+                const hasControl = $r.find('input:not([type="hidden"]), select, textarea, .fileuploadlink').length > 0
+                return hasControl
+            })
+
+            const visibleCount = $rows.length
+            let answeredCount = 0
+            $rows.each(function () {
+                if (isRowAnswered($(this))) answeredCount++
+            })
+
+            const base = (currentPage - 1) / totalPages
+            const pageFraction = visibleCount > 0 ? (answeredCount / visibleCount) : 1
+            const pct = Math.min(100, Math.max(0, Math.round((base + pageFraction / totalPages) * 100)))
+
+            $bar.attr('aria-valuenow', pct)
+            $bar.find('.ms-progress-fill').css('width', `${pct}%`)
+            $bar.find('.ms-progress-pct').text(`${pct}%`)
+        }
+
+        updateProgressBar = scheduleProgressUpdate
+        runProgressUpdate()
+        $('#questiontable').on('input change', 'input, select, textarea', scheduleProgressUpdate)
+        $('#questiontable').on('click', 'div.enhancedchoice label, a[onclick*="reset"]', () => setTimeout(scheduleProgressUpdate, 20))
+        $(document).on('autocompleteselect autocompletechange', 'input.rc-autocomplete', scheduleProgressUpdate)
+    }
+
+    initProgressBar()
+
     // Hook into REDCap branching logic evaluations if present
     if (typeof window.doBranching === 'function') {
         let origDoBranching = window.doBranching
         window.doBranching = function () {
             let r = origDoBranching.apply(this, arguments)
             syncSurveyDropdowns()
+            updateProgressBar()
             return r
         }
     }
@@ -413,6 +589,7 @@ $(() => {
         try { if (typeof setDataEntryFormValuesChanged === 'function') setDataEntryFormValuesChanged(name) } catch(e){}
         try { if (typeof calculate   === 'function') calculate(name)   } catch(e){}
         try { if (typeof doBranching === 'function') doBranching(name) } catch(e){}
+        updateProgressBar()
     }
 
     // ─── Calendar Section ─────────────────────────────────────────────────────
@@ -609,6 +786,47 @@ $(() => {
     let msLastFailedValidationEl = null
     let msValidationFocusTimer = null
 
+    $(document).on('dialogopen', '#redcapValidationErrorPopup, .simpleDialog', function () {
+        const $dialogContent = $(this)
+        const targetEl = msLastFailedValidationEl
+        if (!targetEl && this.id !== 'redcapValidationErrorPopup') return
+
+        const $dialogWrapper = $dialogContent.closest('.ui-dialog')
+        $dialogWrapper.addClass('ms-validation-dialog')
+
+        // Add crisp alert icon to the titlebar if not already present
+        const $title = $dialogWrapper.find('.ui-dialog-title')
+        if ($title.length && !$title.find('.ms-val-title-icon').length) {
+            $title.prepend(
+                '<span class="ms-val-title-icon" aria-hidden="true">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' +
+                '</svg></span>'
+            )
+        }
+
+        // Add "Clear" button to remove the invalid value and return to the field
+        const $buttonSet = $dialogWrapper.find('.ui-dialog-buttonset')
+        if (targetEl && $buttonSet.length && !$buttonSet.find('.ms-val-clear-btn').length) {
+            const $clearBtn = $('<button type="button" class="ui-button ui-corner-all ui-widget ms-val-clear-btn">Clear</button>')
+            $clearBtn.on('click', () => {
+                targetEl.value = ''
+                $(targetEl).val('')
+                targetEl.style.fontWeight = 'normal'
+                targetEl.style.backgroundColor = ''
+                const name = $(targetEl).attr('name')
+                $(targetEl).trigger('change')
+                try { if (name && typeof setDataEntryFormValuesChanged === 'function') setDataEntryFormValuesChanged(name) } catch (e) {}
+                try { if (name && typeof calculate === 'function') calculate(name) } catch (e) {}
+                try { if (name && typeof doBranching === 'function') doBranching(name) } catch (e) {}
+                try { $dialogContent.dialog('close').dialog('destroy') } catch (e) {
+                    try { $dialogContent.dialog('close') } catch (e2) {}
+                }
+            })
+            $buttonSet.prepend($clearBtn)
+        }
+    })
+
     $(document).on('dialogclose', '#redcapValidationErrorPopup, .simpleDialog', function () {
         if (!msLastFailedValidationEl) return
         const targetEl = msLastFailedValidationEl
@@ -617,9 +835,10 @@ $(() => {
         // Defer past jQuery UI Dialog's synchronous opener.focus() so Tab-triggered errors stay in the failed field
         setTimeout(() => {
             if (targetEl && document.body.contains(targetEl)) {
-                $(targetEl).focus()
+                targetEl.focus()
+                if (typeof targetEl.select === 'function') targetEl.select()
             }
-        }, 0)
+        }, 25)
     })
 
     const wrapREDCapValidation = () => {

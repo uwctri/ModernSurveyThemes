@@ -143,6 +143,20 @@ $(() => {
 				<option value="never">Never (Standard Behavior)</option>
 			  </select>
 			</div>
+			<div class="ms-option-group">
+			  <label for="ms_progress_bar"><i class="fas fa-tasks"></i> Progress Bar:</label>
+			  <select id="ms_progress_bar" class="ms-select">
+				<option value="off" selected>Off (Hidden)</option>
+				<option value="on">On (Multi-page Surveys)</option>
+			  </select>
+			</div>
+			<div class="ms-option-group">
+			  <label for="ms_page_numbers"><i class="fas fa-list-ol"></i> Page Numbers:</label>
+			  <select id="ms_page_numbers" class="ms-select">
+				<option value="show" selected>Show (Default)</option>
+				<option value="hide">Hide Native Counter</option>
+			  </select>
+			</div>
 			<div class="ms-option-group" id="ms_custom_bg_group" style="display:none; flex-wrap: wrap; gap: 8px;">
 			  <input type="file" id="ms_bg_file_input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
 			  <button type="button" class="ms-btn-upload" id="ms_btn_upload_bg" ${module && module.fileRepoEnabled ? '' : 'disabled style="opacity:0.6; cursor:not-allowed;" title="File Repository is not enabled in REDCap. Enable it in REDCap to upload images."'} >
@@ -681,6 +695,18 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
         $('#ms_autocomplete_min').val('5')
       }
     }
+
+    // 7. Restore Progress Bar option
+    let pbMatch = css.match(/Modern Survey ProgressBar:\s*show:\s*(on|off)/i)
+    if ($('#ms_progress_bar').length) {
+      $('#ms_progress_bar').val(pbMatch && pbMatch[1] ? pbMatch[1].toLowerCase() : 'off')
+    }
+
+    // 8. Restore Page Numbers option
+    let pnMatch = css.match(/Modern Survey PageNumbers:\s*(show|hide)/i)
+    if ($('#ms_page_numbers').length) {
+      $('#ms_page_numbers').val(pnMatch && pnMatch[1] ? pnMatch[1].toLowerCase() : 'show')
+    }
   }
 
   // Helper: Builds preview CSS using currently selected or active theme and options
@@ -717,8 +743,8 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
       let target = iframeDoc.body || iframeDoc.head
       if (!target) return
 
-      if (moduleObj && moduleObj.clientCssUrl && iframeDoc.head && !$(iframeDoc).find('#ms_preview_client_css').length) {
-        $(iframeDoc.head).append(`<link id="ms_preview_client_css" rel="stylesheet" type="text/css" href="${escapeHtml(moduleObj.clientCssUrl)}">`)
+      if (module && module.clientCssUrl && iframeDoc.head && !$(iframeDoc).find('#ms_preview_client_css').length) {
+        $(iframeDoc.head).append(`<link id="ms_preview_client_css" rel="stylesheet" type="text/css" href="${escapeHtml(module.clientCssUrl)}">`)
       }
 
       let $style = $(iframeDoc).find('#ms_preview_injected_css')
@@ -733,7 +759,7 @@ html body, body {
   width: 100% !important;
   min-height: 100% !important;
   box-sizing: border-box !important;
-  background-color: var(--ms-bg-page, #ffffff) !important;
+  background-color: var(--ms-bg, #ffffff) !important;
 }
 #questiontable {
   max-width: 95% !important;
@@ -803,6 +829,8 @@ html body, body {
     let reqStyle = $('#ms_req_style').val() || 'asterisk'
     let reqPos = $('#ms_req_pos').val() || 'right'
     let acMin = $('#ms_autocomplete_min').val() || '5'
+    let progressBar = $('#ms_progress_bar').val() || 'off'
+    let pageNumbers = $('#ms_page_numbers').val() || 'show'
 
     let css = theme.css
     if (radius !== theme.radius) {
@@ -810,6 +838,9 @@ html body, body {
     }
     css = applyBackgroundToCss(css, bgStyle, customBgUrl, blurAmount)
     css += generateRequiredMarkerCSS(reqPos, reqStyle)
+    if (pageNumbers === 'hide') {
+      css += '\n/* Hide Native Survey Page Numbers */\n#surveypagenum {\n  display: none !important;\n}\n'
+    }
 
     // Cleanly prepend Modern Survey Theme header
     css = css.replace(/\/\* Modern Survey Theme:[^\r\n*]+\*\/\s*/gi, '')
@@ -821,6 +852,12 @@ html body, body {
 
     let acMeta = `/* Modern Survey Autocomplete: min: ${acMin} */\n`
     css = acMeta + css
+
+    let pbMeta = `/* Modern Survey ProgressBar: show: ${progressBar} */\n`
+    css = pbMeta + css
+
+    let pnMeta = `/* Modern Survey PageNumbers: ${pageNumbers} */\n`
+    css = pnMeta + css
 
     if (bgStyle && bgStyle !== 'default') {
       let meta = `/* Modern Survey Background: ${bgStyle}`
@@ -906,11 +943,11 @@ html body, body {
         .map(l => `<link rel="stylesheet" href="${escapeHtml(l.href)}">`)
         .join('\n')
     } catch (e) {}
-    if (moduleObj && moduleObj.fontsCssUrl && !linkTags.includes('fonts.css')) {
-      linkTags += `\n<link rel="stylesheet" href="${escapeHtml(moduleObj.fontsCssUrl)}">`
+    if (module && module.fontsCssUrl && !linkTags.includes('fonts.css')) {
+      linkTags += `\n<link rel="stylesheet" href="${escapeHtml(module.fontsCssUrl)}">`
     }
-    if (moduleObj && moduleObj.clientCssUrl) {
-      linkTags += `\n<link rel="stylesheet" href="${escapeHtml(moduleObj.clientCssUrl)}">`
+    if (module && module.clientCssUrl) {
+      linkTags += `\n<link rel="stylesheet" href="${escapeHtml(module.clientCssUrl)}">`
     }
 
     let modalHtml = previewModalContainerTemplate()
