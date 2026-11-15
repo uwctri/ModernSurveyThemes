@@ -52,11 +52,32 @@ class ModernSurvey extends AbstractExternalModule
             );
             $row = $res ? $res->fetch_assoc() : null;
             $qBySec = (int)($row['question_by_section'] ?? 0);
-            list(, $totalPages) = Survey::getPageFields($instrument, $qBySec);
+            list($pageFields, $totalPages) = Survey::getPageFields($instrument, $qBySec);
             $currentPage = max(1, (int)($_GET['__page__'] ?? $_POST['__page__'] ?? 1));
+            global $Proj;
+            $totalQuestions = 0;
+            $questionsBeforeCurrent = 0;
+            $currentPageQuestionCount = 0;
+            foreach ($pageFields as $pg => $flds) {
+                $pgCount = 0;
+                foreach ($flds as $fname) {
+                    if (($Proj->metadata[$fname]['element_type'] ?? '') === 'descriptive') continue;
+                    $pgCount++;
+                }
+                if ($pgCount === 0 && empty($flds)) $pgCount = 1; // e-Consent final page
+                $totalQuestions += $pgCount;
+                if ((int)$pg < $currentPage) {
+                    $questionsBeforeCurrent += $pgCount;
+                } elseif ((int)$pg === $currentPage) {
+                    $currentPageQuestionCount = $pgCount;
+                }
+            }
             $pageInfoJson = json_encode([
                 'currentPage' => $currentPage,
-                'totalPages' => (int)$totalPages
+                'totalPages' => (int)$totalPages,
+                'totalQuestions' => $totalQuestions,
+                'questionsBeforeCurrent' => $questionsBeforeCurrent,
+                'currentPageQuestionCount' => $currentPageQuestionCount
             ]);
             echo "<script type='text/javascript'>window.msSurveyPageInfo = {$pageInfoJson};</script>\n";
         }

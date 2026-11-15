@@ -1175,7 +1175,8 @@ label.choicehoriz {
 tr.matrixhdr td,
 td.matrix_first_col_hdr,
 td.matrix_col_hdr,
-#questiontable table.headermatrix td {
+#questiontable table.headermatrix td,
+.floatMtxHdr table.headermatrix td {
   background: var(--ms-section-bg, #f1f5f9) !important;
   color: var(--ms-title, #0f172a) !important;
   font-weight: 700 !important;
@@ -1185,11 +1186,14 @@ td.matrix_col_hdr,
   text-align: center !important;
   vertical-align: middle !important;
 }
-#questiontable table.headermatrix {
+#questiontable table.headermatrix,
+.floatMtxHdr table.headermatrix {
   width: 100% !important;
   border-collapse: collapse !important;
 }
-#questiontable tr[id$="-mtxhdr-tr"] > td.labelmatrix.col-11,
+#questiontable tr[id$="-mtxhdr-tr"] > td.labelmatrix.col-11 {
+  padding: 0 !important;
+}
 #questiontable tr.mtxfld > td.labelmatrix.col-11 {
   padding: 0 12px !important;
 }
@@ -1227,10 +1231,17 @@ tr.matrix-row:nth-child(even) td.data_matrix {
     cursor: pointer !important;
   }
 }
-.floatMtxHdr, .floatMtxHdr td {
+.floatMtxHdr {
   background: var(--ms-section-bg, #f1f5f9) !important;
   color: var(--ms-title, #0f172a) !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12) !important;
+  box-sizing: border-box !important;
+}
+.floatMtxHdr td {
+  background: var(--ms-section-bg, #f1f5f9) !important;
+  color: var(--ms-title, #0f172a) !important;
+  box-shadow: none !important;
 }
 
 html,

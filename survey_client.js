@@ -339,22 +339,25 @@ $(() => {
         if (window.msSurveyPageInfo && window.msSurveyPageInfo.totalPages) {
             return {
                 currentPage: Math.max(1, parseInt(window.msSurveyPageInfo.currentPage, 10) || 1),
-                totalPages: parseInt(window.msSurveyPageInfo.totalPages, 10) || 1
+                totalPages: parseInt(window.msSurveyPageInfo.totalPages, 10) || 1,
+                totalQuestions: parseInt(window.msSurveyPageInfo.totalQuestions, 10) || 0,
+                questionsBeforeCurrent: parseInt(window.msSurveyPageInfo.questionsBeforeCurrent, 10) || 0,
+                currentPageQuestionCount: parseInt(window.msSurveyPageInfo.currentPageQuestionCount, 10) || 0
             }
         }
         const pageTxt = $('#surveypagenum').text() || ''
         const m = pageTxt.match(/(\d+)\D+(\d+)/)
         if (m) {
-            return { currentPage: parseInt(m[1], 10) || 1, totalPages: parseInt(m[2], 10) || 1 }
+            return { currentPage: parseInt(m[1], 10) || 1, totalPages: parseInt(m[2], 10) || 1, totalQuestions: 0, questionsBeforeCurrent: 0, currentPageQuestionCount: 0 }
         }
-        return { currentPage: 1, totalPages: 1 }
+        return { currentPage: 1, totalPages: 1, totalQuestions: 0, questionsBeforeCurrent: 0, currentPageQuestionCount: 0 }
     }
 
     let updateProgressBar = () => {}
 
     const initProgressBar = () => {
         if (!isProgressBarEnabled()) return
-        const { currentPage, totalPages } = getSurveyPageInfo()
+        const { currentPage, totalPages, totalQuestions, questionsBeforeCurrent, currentPageQuestionCount } = getSurveyPageInfo()
         if (totalPages <= 1) return
 
         const $bar = $(`
@@ -389,9 +392,9 @@ $(() => {
                 if (($(this).val() || '').trim() !== '') { answered = true; return false }
             })
             if (answered) return true
-            // Slider or file/signature hidden value
+            // Slider or uploaded file/signature
             if ($row.find('input.sldrnum').filter((_, el) => ($(el).val() || '').trim() !== '').length > 0) return true
-            if ($row.find('.fileuploadlink:visible').length > 0) return true
+            if ($row.find('.deletedoc-lnk:visible, .ms-upload-has-file, .fileupload-container a.filedownloadlink[href]:not([href=""]):not([href="#"]), .sig-img img[src]:not([src=""]):visible').length > 0) return true
             return false
         }
 
@@ -411,7 +414,7 @@ $(() => {
                 if (id.endsWith('_complete-tr')) return false
                 if ($r.css('display') === 'none' || $r.hasClass('hidden')) return false
                 // Exclude descriptive-only rows that have no answerable controls
-                const hasControl = $r.find('input:not([type="hidden"]), select, textarea, .fileuploadlink').length > 0
+                const hasControl = $r.find('input:not([type="hidden"]), select, textarea, .fileuploadlink, .fileupload-container').length > 0
                 return hasControl
             })
 
@@ -421,9 +424,16 @@ $(() => {
                 if (isRowAnswered($(this))) answeredCount++
             })
 
-            const base = (currentPage - 1) / totalPages
-            const pageFraction = visibleCount > 0 ? (answeredCount / visibleCount) : 1
-            const pct = Math.min(100, Math.max(0, Math.round((base + pageFraction / totalPages) * 100)))
+            let pct
+            if (totalQuestions > 0) {
+                const effectiveTotal = Math.max(1, totalQuestions - currentPageQuestionCount + visibleCount)
+                const completed = questionsBeforeCurrent + answeredCount
+                pct = Math.min(100, Math.max(0, Math.round((completed / effectiveTotal) * 100)))
+            } else {
+                const base = (currentPage - 1) / totalPages
+                const pageFraction = visibleCount > 0 ? (answeredCount / visibleCount) : 1
+                pct = Math.min(100, Math.max(0, Math.round((base + pageFraction / totalPages) * 100)))
+            }
 
             $bar.attr('aria-valuenow', pct)
             $bar.find('.ms-progress-fill').css('width', `${pct}%`)
@@ -435,6 +445,9 @@ $(() => {
         $('#questiontable').on('input change', 'input, select, textarea', scheduleProgressUpdate)
         $('#questiontable').on('click', 'div.enhancedchoice label, a[onclick*="reset"]', () => setTimeout(scheduleProgressUpdate, 20))
         $(document).on('autocompleteselect autocompletechange', 'input.rc-autocomplete', scheduleProgressUpdate)
+        $('#questiontable .fileupload-container').each(function () {
+            new MutationObserver(scheduleProgressUpdate).observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+        })
     }
 
     initProgressBar()
