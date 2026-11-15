@@ -157,6 +157,13 @@ $(() => {
 				<option value="hide">Hide Native Counter</option>
 			  </select>
 			</div>
+			<div class="ms-option-group">
+			  <label for="ms_font_resizer"><i class="fas fa-text-height"></i> Font Resizer:</label>
+			  <select id="ms_font_resizer" class="ms-select">
+				<option value="show" selected>Show (Default)</option>
+				<option value="hide">Hide Font Resizer</option>
+			  </select>
+			</div>
 			<div class="ms-option-group" id="ms_custom_bg_group" style="display:none; flex-wrap: wrap; gap: 8px;">
 			  <input type="file" id="ms_bg_file_input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
 			  <button type="button" class="ms-btn-upload" id="ms_btn_upload_bg" ${module && module.fileRepoEnabled ? '' : 'disabled style="opacity:0.6; cursor:not-allowed;" title="File Repository is not enabled in REDCap. Enable it in REDCap to upload images."'} >
@@ -541,6 +548,8 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
       if ($('#ms_req_pos').length) $('#ms_req_pos').val('right')
       if (typeof syncReqPosVisibility === 'function') syncReqPosVisibility()
       if ($('#ms_autocomplete_min').length) $('#ms_autocomplete_min').val('5')
+    if ($('#ms_font_resizer').length) $('#ms_font_resizer').val('show')
+      if ($('#ms_font_resizer').length) $('#ms_font_resizer').val('show')
       return
     }
 
@@ -707,6 +716,13 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
     if ($('#ms_page_numbers').length) {
       $('#ms_page_numbers').val(pnMatch && pnMatch[1] ? pnMatch[1].toLowerCase() : 'show')
     }
+
+    // 9. Restore Font Resizer option
+    let frMatch = css.match(/Modern Survey FontResizer:\s*(show|hide)/i)
+    if ($('#ms_font_resizer').length) {
+      let frVal = frMatch && frMatch[1] ? frMatch[1].toLowerCase() : (css.includes('/* Hide Font Resizer */') ? 'hide' : 'show')
+      $('#ms_font_resizer').val(frVal)
+    }
   }
 
   // Helper: Builds preview CSS using currently selected or active theme and options
@@ -728,6 +744,9 @@ td.labelrc .requiredlabel, td.labelrc div.requiredlabel, td.labelrc span.require
     }
     css = applyBackgroundToCss(css, bgStyle, customBgUrl, blurAmount)
     css += generateRequiredMarkerCSS(reqPos, reqStyle)
+    if ($('#ms_font_resizer').val() === 'hide') {
+      css += '\n/* Hide Font Resizer */\n#changeFont {\n  display: none !important;\n}\n'
+    }
     return css
   }
 
@@ -831,6 +850,7 @@ html body, body {
     let acMin = $('#ms_autocomplete_min').val() || '5'
     let progressBar = $('#ms_progress_bar').val() || 'off'
     let pageNumbers = $('#ms_page_numbers').val() || 'show'
+    let fontResizer = $('#ms_font_resizer').val() || 'show'
 
     let css = theme.css
     if (radius !== theme.radius) {
@@ -840,6 +860,9 @@ html body, body {
     css += generateRequiredMarkerCSS(reqPos, reqStyle)
     if (pageNumbers === 'hide') {
       css += '\n/* Hide Native Survey Page Numbers */\n#surveypagenum {\n  display: none !important;\n}\n'
+    }
+    if (fontResizer === 'hide') {
+      css += '\n/* Hide Font Resizer */\n#changeFont {\n  display: none !important;\n}\n'
     }
 
     // Cleanly prepend Modern Survey Theme header
@@ -858,6 +881,9 @@ html body, body {
 
     let pnMeta = `/* Modern Survey PageNumbers: ${pageNumbers} */\n`
     css = pnMeta + css
+
+    let frMeta = `/* Modern Survey FontResizer: ${fontResizer} */\n`
+    css = frMeta + css
 
     if (bgStyle && bgStyle !== 'default') {
       let meta = `/* Modern Survey Background: ${bgStyle}`
@@ -922,6 +948,7 @@ html body, body {
     if ($('#ms_req_pos').length) $('#ms_req_pos').val('right')
     syncReqPosVisibility()
     if ($('#ms_autocomplete_min').length) $('#ms_autocomplete_min').val('5')
+    if ($('#ms_font_resizer').length) $('#ms_font_resizer').val('show')
 
     syncNativeIframeVisibility()
     applyIframePreviewCSS('')
@@ -1061,7 +1088,7 @@ html body, body {
     updateIframePreview()
   })
 
-  $(document).on('change', '#ms_corner_radius, #ms_bg_blur, #ms_custom_bg_url, #ms_req_pos, #ms_autocomplete_min', () => {
+  $(document).on('change', '#ms_corner_radius, #ms_bg_blur, #ms_custom_bg_url, #ms_req_pos, #ms_autocomplete_min, #ms_font_resizer', () => {
     updateIframePreview()
   })
 

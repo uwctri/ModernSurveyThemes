@@ -1172,18 +1172,60 @@ label.choicehoriz {
   cursor: pointer !important;
 }
 
-tr.matrixhdr td, td.matrix_first_col_hdr, td.matrix_col_hdr {
+tr.matrixhdr td,
+td.matrix_first_col_hdr,
+td.matrix_col_hdr,
+#questiontable table.headermatrix td {
   background: var(--ms-section-bg, #f1f5f9) !important;
   color: var(--ms-title, #0f172a) !important;
   font-weight: 700 !important;
   font-size: 13px !important;
   border-bottom: 2px solid var(--ms-primary, #3b82f6) !important;
-  padding: 10px 8px !important;
-  text-align: center;
+  padding: 12px 8px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+#questiontable table.headermatrix {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+#questiontable tr[id$="-mtxhdr-tr"] > td.labelmatrix.col-11,
+#questiontable tr.mtxfld > td.labelmatrix.col-11 {
+  padding: 0 12px !important;
 }
 tr.matrix-row:nth-child(even) td.labelmatrix,
 tr.matrix-row:nth-child(even) td.data_matrix {
   background: rgba(0, 0, 0, 0.015) !important;
+}
+@media screen and (min-width: 769px) {
+  #questiontable tr.mtxfld td.choicematrix,
+  #questiontable tr.mtxfld table > tbody > tr > td:first-child:not(.choicematrix) {
+    background: transparent !important;
+    border-top: none !important;
+    border-bottom: 1px solid var(--ms-divider, #e2e8f0) !important;
+    vertical-align: middle !important;
+  }
+  #questiontable tr.mtxfld:nth-child(even) > td.labelmatrix,
+  #questiontable tr.mtxfld:nth-child(even) table > tbody > tr > td {
+    background: var(--ms-section-bg, rgba(0, 0, 0, 0.02)) !important;
+  }
+  #questiontable tr.mtxfld table > tbody > tr > td:first-child:not(.choicematrix) {
+    padding: 12px 12px 12px 6px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    color: var(--ms-text-main, #1e293b) !important;
+  }
+  #questiontable tr.mtxfld td.choicematrix {
+    padding: 12px 8px !important;
+    text-align: center !important;
+  }
+  #questiontable tr.mtxfld td.choicematrix input[type="radio"],
+  #questiontable tr.mtxfld td.choicematrix input[type="checkbox"] {
+    accent-color: var(--ms-primary, #3b82f6) !important;
+    width: 18px !important;
+    height: 18px !important;
+    cursor: pointer !important;
+  }
 }
 .floatMtxHdr, .floatMtxHdr td {
   background: var(--ms-section-bg, #f1f5f9) !important;
@@ -1191,12 +1233,57 @@ tr.matrix-row:nth-child(even) td.data_matrix {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
 }
 
+html,
+body,
+#pagecontainer,
+#container,
+#form,
+#questiontable,
+#questiontable tr,
+#questiontable td {
+  overflow-anchor: none !important;
+}
+
+body.ms-slider-dragging {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 div.slider.ui-widget-content {
   background: var(--ms-card-border, #e2e8f0) !important;
   border: none !important;
-  height: 7px !important;
   border-radius: 4px !important;
-  margin: 14px 0 !important;
+  touch-action: none !important;
+  user-select: none !important;
+  overflow-anchor: none !important;
+}
+#questiontable td.sldrtd,
+div.slider .ui-slider-handle,
+div.slider .ms-slider-fill,
+div.slider .ms-slider-badge {
+  touch-action: none !important;
+  overflow-anchor: none !important;
+}
+div.slider.ui-widget-content:not(.ui-slider-vertical) {
+  height: 7px !important;
+  margin: 26px 0 14px !important;
+}
+div.slider.ui-slider-vertical.ui-widget-content {
+  width: 7px !important;
+  min-height: 180px !important;
+  margin: 0 12px !important;
+}
+#questiontable table.sliderlabels.right-vertical td.sldrlabc,
+#questiontable table.sliderlabels.left-vertical td.sldrlabc {
+  top: -18px !important;
+}
+#questiontable table.sliderlabels.right-vertical td.sldrlabb,
+#questiontable table.sliderlabels.left-vertical td.sldrlabb {
+  top: 82px !important;
+}
+#questiontable table.sliderlabels.right-vertical td.sldrlaba,
+#questiontable table.sliderlabels.left-vertical td.sldrlaba {
+  top: 182px !important;
 }
 div.slider .ui-state-default {
   background: var(--ms-primary, #3b82f6) !important;
@@ -1204,15 +1291,34 @@ div.slider .ui-state-default {
   border-radius: 50% !important;
   width: 20px !important;
   height: 20px !important;
-  top: -7px !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
   cursor: pointer !important;
   outline: none !important;
+  touch-action: none !important;
+}
+div.slider:not(.ui-slider-vertical) .ui-state-default {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin-top: 0 !important;
+}
+div.slider.ui-slider-vertical .ui-state-default {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: auto !important;
+  margin-left: 0 !important;
+  margin-bottom: -10px !important;
 }
 div.sliderlabels {
   font-size: 12px !important;
   color: var(--ms-text-sec, #64748b) !important;
   font-weight: 500 !important;
+}
+#questiontable table.sldrparent,
+#questiontable table.sldrparent td,
+#questiontable table.sliderlabels,
+#questiontable table.sliderlabels td {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 button[name="submit-btn-upload"], .btn-fileupload {
@@ -1365,12 +1471,35 @@ button[name="submit-btn-savereturnlater"]:hover,
 }
 
 @media screen and (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+  }
   #pagecontainer {
     padding: 10px 8px 30px !important;
     max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
-  #container {
+  #container,
+  #pagecontent,
+  #form,
+  #surveytable,
+  #questiontable {
     border-radius: 12px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #questiontable,
+  #questiontable > tbody,
+  #questiontable > tbody > tr:not(.surveysubmit) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   #surveytitlelogo {
     padding: 16px 16px 10px !important;
@@ -2391,4 +2520,676 @@ body:has(.modern-survey-ready) .ui-widget-overlay {
   border-radius: 9999px !important;
   transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
   box-shadow: 0 0 8px var(--ms-primary-shadow, rgba(59, 130, 246, 0.3)) !important;
+}
+
+/* ==========================================================================
+   1. Mobile-Responsive Matrix Cards (<= 768px)
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+  #questiontable tr[id$="-mtxhdr-tr"],
+  #questiontable tr[id$="-mtxhdr-tr"] td,
+  #questiontable table.headermatrix,
+  #questiontable tr.matrixhdr,
+  #questiontable tr.matrixhdr td,
+  .floatMtxHdr,
+  .floatMtxHdr td {
+    display: none !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld,
+  #questiontable > tbody > tr.matrix-row {
+    display: block !important;
+    margin: 10px 14px !important;
+    padding: 12px 14px !important;
+    background: var(--ms-card-bg, #ffffff) !important;
+    border: 1px solid var(--ms-card-border, #e2e8f0) !important;
+    border-radius: calc(var(--ms-radius, 12px) * 0.75) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld:nth-child(even) td.labelmatrix,
+  #questiontable > tbody > tr.mtxfld:nth-child(even) td.choicematrix,
+  #questiontable > tbody > tr.matrix-row:nth-child(even) td.labelmatrix,
+  #questiontable > tbody > tr.matrix-row:nth-child(even) td.data_matrix,
+  #questiontable > tbody > tr.mtxfld td.greenhighlight,
+  #questiontable > tbody > tr.mtxfld td.greenhighlight table td,
+  #questiontable > tbody > tr.mtxfld td.labelmatrix.greenhighlight,
+  #questiontable > tbody > tr.mtxfld td.labelmatrix.greenhighlight table td,
+  #questiontable > tbody > tr.mtxfld td.questionnummatrix.greenhighlight,
+  #questiontable > tbody > tr.matrix-row td.greenhighlight,
+  #questiontable > tbody > tr.matrix-row td.greenhighlight table td,
+  #questiontable > tbody > tr.matrix-row td.labelmatrix.greenhighlight,
+  #questiontable > tbody > tr.matrix-row td.labelmatrix.greenhighlight table td,
+  #questiontable > tbody > tr.matrix-row td.questionnummatrix.greenhighlight {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld > td.questionnummatrix,
+  #questiontable > tbody > tr.matrix-row > td.questionnummatrix {
+    display: inline-block !important;
+    width: auto !important;
+    padding: 0 6px 4px 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld > td.labelmatrix.col-11,
+  #questiontable > tbody > tr.matrix-row > td.labelmatrix {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    text-align: left !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld table,
+  #questiontable > tbody > tr.mtxfld table > tbody,
+  #questiontable > tbody > tr.mtxfld table > tbody > tr {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld table > tbody > tr > td:first-child:not(.choicematrix) {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 0 10px 0 !important;
+    font-weight: 600 !important;
+    color: var(--ms-text-main, #1e293b) !important;
+    text-align: left !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld td.choicematrix,
+  #questiontable > tbody > tr.matrix-row > td.data_matrix {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    margin: 5px 0 !important;
+    border: 1px solid var(--ms-input-border, #cbd5e1) !important;
+    border-radius: 8px !important;
+    background: var(--ms-section-bg, #f8fafc) !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld td.choicematrix:has(input:checked),
+  #questiontable > tbody > tr.matrix-row > td.data_matrix:has(input:checked) {
+    border-color: var(--ms-primary, #3b82f6) !important;
+    background: var(--ms-primary-light, rgba(59, 130, 246, 0.08)) !important;
+  }
+
+  #questiontable > tbody > tr.mtxfld td.choicematrix::before,
+  #questiontable > tbody > tr.matrix-row > td.data_matrix::before {
+    content: attr(data-ms-col-label);
+    flex: 1 1 auto;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ms-text-main, #1e293b);
+    line-height: 1.35;
+  }
+
+  #questiontable > tbody > tr.mtxfld td.choicematrix input[type="radio"],
+  #questiontable > tbody > tr.mtxfld td.choicematrix input[type="checkbox"],
+  #questiontable > tbody > tr.matrix-row > td.data_matrix input[type="radio"],
+  #questiontable > tbody > tr.matrix-row > td.data_matrix input[type="checkbox"] {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    transform: scale(1.15);
+  }
+}
+
+/* ==========================================================================
+   2. Secondary Survey Pages & Generic jQuery UI Dialogs
+   ========================================================================== */
+.ui-dialog.ms-dialog {
+  border: 1px solid var(--ms-card-border, #e2e8f0) !important;
+  border-radius: var(--ms-radius, 14px) !important;
+  background: var(--ms-card-bg, #ffffff) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22) !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  font-family: var(--ms-font-family, inherit) !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-titlebar {
+  background: var(--ms-section-bg, #f8fafc) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--ms-divider, #e2e8f0) !important;
+  padding: 14px 20px !important;
+  color: var(--ms-title, #0f172a) !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-title {
+  color: var(--ms-title, #0f172a) !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-content {
+  background: var(--ms-card-bg, #ffffff) !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  padding: 18px 20px !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-buttonpane {
+  background: var(--ms-section-bg, #f8fafc) !important;
+  border-top: 1px solid var(--ms-divider, #e2e8f0) !important;
+  padding: 12px 20px !important;
+  margin: 0 !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-buttonpane .ui-dialog-buttonset {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 8px !important;
+  float: none !important;
+  width: 100% !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-buttonpane button,
+.ui-dialog.ms-dialog .btn-primaryrc,
+.ui-dialog.ms-dialog .btn-fileupload {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 8px 16px !important;
+  border: 1px solid var(--ms-primary, #3b82f6) !important;
+  background: var(--ms-primary, #3b82f6) !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, transform 0.1s ease !important;
+}
+
+.ui-dialog.ms-dialog .ui-dialog-buttonpane button:hover,
+.ui-dialog.ms-dialog .btn-primaryrc:hover {
+  background: var(--ms-primary-hover, #2563eb) !important;
+}
+
+.ui-dialog.ms-sig-dialog .ui-dialog-titlebar-close {
+  display: none !important;
+}
+
+.ui-dialog.ms-sig-dialog #signature-div {
+  margin: 8px 0 2px 0 !important;
+}
+
+.ui-dialog.ms-sig-dialog .ms-sig-clear-wrap {
+  margin: 0 0 2px 0 !important;
+  text-align: left !important;
+}
+
+.ui-dialog.ms-sig-dialog .ms-sig-clear-btn {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--ms-text-sec, #64748b) !important;
+  text-decoration: underline !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+}
+
+.ui-dialog.ms-sig-dialog .ms-sig-clear-btn:hover {
+  color: var(--ms-text-main, #1e293b) !important;
+}
+
+.ui-dialog.ms-sig-dialog #typed-signature-preview {
+  margin-bottom: 0 !important;
+  min-height: 64px !important;
+}
+
+.ui-dialog.ms-sig-dialog #signature-type-panel > div:last-child,
+.ui-dialog.ms-sig-dialog #signature-draw-panel {
+  margin-bottom: 0 !important;
+}
+
+.ui-dialog.ms-sig-dialog #signature-div-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-top: 0 !important;
+  margin-top: 4px !important;
+}
+
+.ui-dialog.ms-sig-dialog #upload_target {
+  display: none !important;
+}
+
+.ui-dialog.ms-sig-dialog .ms-sig-cancel-btn,
+.ui-dialog.ms-dialog .ms-upload-cancel-btn {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 8px 16px !important;
+  font-size: 14px !important;
+  border: 1px solid var(--ms-input-border, #cbd5e1) !important;
+  background: var(--ms-section-bg, #f8fafc) !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+  transition: background-color 0.15s ease !important;
+}
+
+.ui-dialog.ms-sig-dialog .ms-sig-cancel-btn:hover,
+.ui-dialog.ms-dialog .ms-upload-cancel-btn:hover {
+  background: var(--ms-card-border, #e2e8f0) !important;
+}
+
+body.ms-silent-upload-dialog .ui-dialog:has(#file_upload),
+body.ms-silent-upload-dialog .ui-widget-overlay {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Survey Queue Cards */
+#survey_queue_table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 10px !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#survey_queue_table tr {
+  background: var(--ms-card-bg, #ffffff) !important;
+  border: 1px solid var(--ms-card-border, #e2e8f0) !important;
+  border-radius: calc(var(--ms-radius, 12px) * 0.75) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  transition: box-shadow 0.2s ease, transform 0.15s ease !important;
+}
+
+#survey_queue_table tr:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+}
+
+#survey_queue_table td,
+#survey_queue_table th {
+  padding: 14px 18px !important;
+  border: none !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  vertical-align: middle !important;
+}
+
+#survey_queue_table th {
+  background: var(--ms-section-bg, #f1f5f9) !important;
+  color: var(--ms-text-sec, #64748b) !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+#survey_queue_table button,
+#survey_queue_table .btn {
+  background: var(--ms-primary, #3b82f6) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px var(--ms-primary-shadow, rgba(59, 130, 246, 0.25)) !important;
+}
+
+#survey_queue_table button:hover,
+#survey_queue_table .btn:hover {
+  background: var(--ms-primary-hover, #2563eb) !important;
+}
+
+/* Save & Return Later + e-Consent Callouts */
+#return_code_form,
+#econsent_confirm_div,
+.survey-return-box {
+  background: var(--ms-section-bg, #f8fafc) !important;
+  border: 1px solid var(--ms-card-border, #e2e8f0) !important;
+  border-radius: calc(var(--ms-radius, 12px) * 0.75) !important;
+  padding: 18px 22px !important;
+  margin: 16px 0 !important;
+  color: var(--ms-text-main, #1e293b) !important;
+}
+
+#econsent_confirm_div label {
+  font-weight: 600 !important;
+  color: var(--ms-text-main, #1e293b) !important;
+}
+
+/* ==========================================================================
+   3. Richer Sliders, File Uploads & Signatures
+   ========================================================================== */
+div.slider.ui-widget-content {
+  position: relative !important;
+}
+
+div.slider:not(.ui-slider-vertical) .ms-slider-fill {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  height: 100% !important;
+  background: var(--ms-primary, #3b82f6) !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+}
+
+div.slider.ui-slider-vertical .ms-slider-fill {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  background: var(--ms-primary, #3b82f6) !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+}
+
+div.slider.ms-slider-untouched .ui-state-default {
+  background: var(--ms-text-sec, #94a3b8) !important;
+  opacity: 0.75 !important;
+}
+
+div.slider.ms-slider-touched .ui-state-default {
+  background: var(--ms-primary, #3b82f6) !important;
+  opacity: 1 !important;
+}
+
+div.slider .ms-slider-badge {
+  position: absolute !important;
+  background: var(--ms-primary, #3b82f6) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  padding: 4px 7px !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease !important;
+}
+
+div.slider:not(.ui-slider-vertical) .ms-slider-badge {
+  bottom: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+div.slider.ui-slider-vertical.ms-slider-labels-left .ms-slider-badge {
+  left: 26px !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+div.slider.ui-slider-vertical:not(.ms-slider-labels-left) .ms-slider-badge {
+  right: 26px !important;
+  left: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+div.slider.ms-slider-touched .ms-slider-badge {
+  opacity: 1 !important;
+}
+
+div.slider:not(.ui-slider-vertical) .ms-slider-badge::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 100% !important;
+  left: 50% !important;
+  margin-left: -4px !important;
+  border-width: 4px !important;
+  border-style: solid !important;
+  border-color: var(--ms-primary, #3b82f6) transparent transparent transparent !important;
+}
+
+div.slider.ui-slider-vertical.ms-slider-labels-left .ms-slider-badge::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 100% !important;
+  left: auto !important;
+  top: 50% !important;
+  margin-top: -4px !important;
+  border-width: 4px !important;
+  border-style: solid !important;
+  border-color: transparent var(--ms-primary, #3b82f6) transparent transparent !important;
+}
+
+div.slider.ui-slider-vertical:not(.ms-slider-labels-left) .ms-slider-badge::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 100% !important;
+  right: auto !important;
+  top: 50% !important;
+  margin-top: -4px !important;
+  border-width: 4px !important;
+  border-style: solid !important;
+  border-color: transparent transparent transparent var(--ms-primary, #3b82f6) !important;
+}
+
+/* Unified Drag-and-Drop File Upload Card */
+#questiontable .fileupload-container[data-file-type="file"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 18px 20px !important;
+  border: 1.5px dashed var(--ms-input-border, #cbd5e1) !important;
+  border-radius: calc(var(--ms-radius, 12px) * 0.65) !important;
+  background: var(--ms-section-bg, #f8fafc) !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  min-height: 76px !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"]:hover,
+#questiontable .fileupload-container[data-file-type="file"].ms-upload-dragover {
+  border-color: var(--ms-primary, #3b82f6) !important;
+  background: var(--ms-primary-light, rgba(59, 130, 246, 0.06)) !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"] > div[id$="-linknew"] {
+  margin: 0 !important;
+  text-align: center !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"].ms-upload-has-file {
+  border-style: solid !important;
+  border-color: var(--ms-primary, #3b82f6) !important;
+  background: var(--ms-primary-light, rgba(59, 130, 246, 0.06)) !important;
+}
+
+html body #pagecontainer #questiontable .fileupload-container:not([data-file-type="signature"]) a.fileuploadlink,
+html body #pagecontainer #questiontable .fileupload-container:not([data-file-type="signature"]) a.fileuploadlink:hover,
+html body #pagecontainer #questiontable .fileupload-container:not([data-file-type="signature"]) a.fileuploadlink:focus,
+html body #pagecontainer #questiontable .fileupload-container:not([data-file-type="signature"]) a.fileuploadlink:active {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  border-style: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  color: var(--ms-primary, #3b82f6) !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  text-decoration: none !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"] a.fileuploadlink i {
+  font-size: 18px !important;
+  margin: 0 !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"] .ms-upload-hint {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: var(--ms-text-sec, #64748b) !important;
+}
+
+#questiontable .fileupload-container[data-file-type="file"] a.filedownloadlink {
+  font-weight: 600 !important;
+  color: var(--ms-text-main, #1e293b) !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+#questiontable .fileupload-container .ms-upload-spinner {
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--ms-primary, #3b82f6) !important;
+  padding: 6px 0 !important;
+}
+
+#questiontable .fileupload-container.ms-upload-uploading .ms-upload-spinner {
+  display: inline-flex !important;
+}
+
+#questiontable .fileupload-container.ms-upload-uploading > div[id$="-linknew"],
+#questiontable .fileupload-container.ms-upload-uploading > a.filedownloadlink {
+  display: none !important;
+}
+
+.ms-spinner-ring {
+  width: 18px !important;
+  height: 18px !important;
+  border: 2.5px solid var(--ms-card-border, #cbd5e1) !important;
+  border-top-color: var(--ms-primary, #3b82f6) !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+  animation: msSpin 0.7s linear infinite !important;
+}
+
+@keyframes msSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Signature Button & Preview */
+#questiontable .fileupload-container[data-file-type="signature"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+#questiontable .fileupload-container[data-file-type="signature"] > a.filedownloadlink {
+  display: none !important;
+}
+
+#questiontable .fileupload-container[data-file-type="signature"] > div[id$="-linknew"] {
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+#questiontable .fileupload-container[data-file-type="signature"] > div[id$="-linknew"]:has(a.deletedoc-lnk) {
+  width: 100% !important;
+  text-align: right !important;
+  margin: 4px 0 0 0 !important;
+}
+
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink,
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink span {
+  font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", "Apple Chancery", cursive !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.02em !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 18px !important;
+  border-radius: calc(var(--ms-radius, 12px) * 0.65) !important;
+  background: var(--ms-section-bg, #f8fafc) !important;
+  border: 1px solid var(--ms-input-border, #cbd5e1) !important;
+  color: var(--ms-primary, #3b82f6) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.15s ease !important;
+}
+
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink:hover,
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink:focus {
+  background: var(--ms-primary, #3b82f6) !important;
+  border-color: var(--ms-primary, #3b82f6) !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px var(--ms-primary-shadow, rgba(59, 130, 246, 0.22)) !important;
+}
+
+html body #pagecontainer #questiontable .fileupload-container[data-file-type="signature"] a.fileuploadlink i {
+  display: none !important;
+}
+
+div.signature-parent {
+  padding: 10px !important;
+  transition: border-color 0.15s ease !important;
+}
+
+div.signature-parent:hover {
+  border-color: var(--ms-primary, #3b82f6) !important;
+}
+
+@media (max-width: 768px) {
+  #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) {
+    padding: 0 !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) .ms-upload-hint {
+    display: none !important;
+  }
+
+  html body #pagecontainer #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) a.fileuploadlink,
+  html body #pagecontainer #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) a.fileuploadlink:hover,
+  html body #pagecontainer #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) a.fileuploadlink:focus,
+  html body #pagecontainer #questiontable .fileupload-container[data-file-type="file"]:not(.ms-upload-has-file):not(.ms-upload-uploading) a.fileuploadlink:active {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 16px !important;
+    border: 1.5px solid var(--ms-input-border, #cbd5e1) !important;
+    border-radius: calc(var(--ms-radius, 12px) * 0.65) !important;
+    background: var(--ms-section-bg, #f8fafc) !important;
+    color: var(--ms-primary, #3b82f6) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    box-sizing: border-box !important;
+  }
 }

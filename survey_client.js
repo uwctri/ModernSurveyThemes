@@ -1,4 +1,7 @@
 $(() => {
+    if (window.__msClientLoaded) return
+    window.__msClientLoaded = true
+
     // Bail immediately if Modern Survey Theme is not applied to this survey
     let hasModernTheme = false
     $('style').each((i, el) => {
@@ -19,6 +22,55 @@ $(() => {
     // Reveal container cleanly once theme is verified (even on non-form survey pages)
     $('#pagecontainer').addClass('modern-survey-ready')
     $('body').addClass('modern-survey-ready')
+
+    // Apply modern dialog styling to all REDCap jQuery UI dialogs (File Upload, Signature, Save & Return, etc.)
+    $(document).on('dialogopen', '.ui-dialog-content', function () {
+        const $content = $(this)
+        const $wrapper = $content.closest('.ui-dialog')
+        $wrapper.addClass('ms-dialog')
+
+        const syncUploadOrSigDialog = () => {
+            // Customize Signature Modal vs Regular File Upload Modal (REDCap reuses #file_upload_dialog)
+            const $saveSigBtn = $content.find('button[onclick*="saveSignature"]:visible')
+            const isSignatureModal = $saveSigBtn.length > 0 || $content.find('#signature-mode-selector:visible, #signature-type-panel:visible, #signature-div:visible').length > 0
+            if (isSignatureModal) {
+                $wrapper.addClass('ms-sig-dialog')
+                const $resetBtn = $content.find('[data-kind="reset-link"]')
+                const $actionsDiv = $content.find('#signature-div-actions')
+                if ($resetBtn.length) {
+                    $resetBtn.text('Clear').addClass('ms-sig-clear-btn').removeAttr('style')
+                    if ($actionsDiv.length && !$actionsDiv.prev('.ms-sig-clear-wrap').length) {
+                        const $clearWrap = $('<div class="ms-sig-clear-wrap"></div>').append($resetBtn)
+                        $actionsDiv.before($clearWrap)
+                    }
+                }
+                if ($saveSigBtn.length) {
+                    $saveSigBtn.text('Save')
+                    if (!$content.find('.ms-sig-cancel-btn').length) {
+                        const $cancelBtn = $('<button type="button" class="ms-sig-cancel-btn">Cancel</button>')
+                        $cancelBtn.on('click', () => {
+                            try { $content.dialog('close') } catch (e) { $wrapper.find('.ui-dialog-titlebar-close').trigger('click') }
+                        })
+                        $saveSigBtn.before($cancelBtn)
+                    }
+                }
+            } else {
+                $wrapper.removeClass('ms-sig-dialog')
+                // Add Cancel button to the left of Upload file button in regular File Upload dialog
+                const $uploadBtn = $content.find('#f1_upload_form button[onclick*="uploadFilePreProcess"]:visible, #f1_upload_form .btn-fileupload:visible')
+                if ($uploadBtn.length && !$content.find('.ms-upload-cancel-btn').length) {
+                    const $cancelBtn = $('<button type="button" class="ms-upload-cancel-btn">Cancel</button>')
+                    $cancelBtn.on('click', () => {
+                        try { $content.dialog('close') } catch (e) { $wrapper.find('.ui-dialog-titlebar-close').trigger('click') }
+                    })
+                    $uploadBtn.first().before($cancelBtn)
+                }
+            }
+        }
+
+        syncUploadOrSigDialog()
+        setTimeout(syncUploadOrSigDialog, 0)
+    })
 
     // Only run form-specific enhancements on survey forms with #questiontable
     if (!$('#questiontable').length) return
@@ -1064,5 +1116,329 @@ $(() => {
 
     // Run after REDCap's initDatePickers() has finished
     setTimeout(initModernDatePickers, 150)
+
+    // ─── Mobile Matrix Column Labels ────────────────────────────────────────
+    const initMobileMatrixLabels = () => {
+        // Group headers by mtxgrp / hdrmtxgrp
+        const headersByGroup = {}
+        $('#questiontable tr[id$="-mtxhdr-tr"], #questiontable table.headermatrix').each(function () {
+            const $el = $(this)
+            const grp = $el.attr('mtxgrp') || $el.attr('hdrmtxgrp')
+            if (!grp || headersByGroup[grp]) return
+            const labels = []
+            $el.find('td[id^="matrixheader-"], td.matrix_col_hdr').each(function () {
+                labels.push($(this).text().replace(/\s+/g, ' ').trim())
+            })
+            if (labels.length) headersByGroup[grp] = labels
+        })
+
+        // Stamp data-ms-col-label on each choice cell in matrix rows
+        $('#questiontable tr.mtxfld, #questiontable tr.matrix-row').each(function () {
+            const $tr = $(this)
+            const grp = $tr.attr('mtxgrp')
+            const grpLabels = grp ? (headersByGroup[grp] || []) : []
+            $tr.find('td.choicematrix, td.data_matrix').each(function (idx) {
+                const $td = $(this)
+                const inputLabel = ($td.find('input').attr('label') || '').trim()
+                const label = grpLabels[idx] || inputLabel
+                if (label) {
+                    $td.attr('data-ms-col-label', label)
+                }
+            })
+        })
+
+        // Make the entire mobile matrix option row tappable
+        $('#questiontable').on('click', 'td.choicematrix, td.data_matrix', function (e) {
+            if ($(e.target).is('input, label, a')) return
+            const $input = $(this).find('input[type="radio"], input[type="checkbox"]').first()
+            if ($input.length && !$input.prop('disabled')) {
+                $input.trigger('click')
+            }
+        })
+    }
+
+    // ─── Richer Sliders (Live Value Pill + Touched/Filled Track) ────────────
+    const patchFloatingMatrixScrollHack = () => {
+        // REDCap's enabledFloatingMatrixHeaders() calls scrollTo(scrollY - 1) then scrollTo(scrollY + 1)
+        // after branching/piping updates, causing +1.33px downward scroll drift per slider move at fractional DPI/zoom.
+        if (typeof window.enabledFloatingMatrixHeaders === 'function' && !window.enabledFloatingMatrixHeaders.__msPatched) {
+            const origEnabledFloatingMatrixHeaders = window.enabledFloatingMatrixHeaders
+            window.enabledFloatingMatrixHeaders = function (...args) {
+                const origScrollTo = window.scrollTo
+                let blockedDummyScroll = false
+                window.scrollTo = function (x, y) {
+                    if (typeof y === 'number' && Math.abs(y - window.scrollY) <= 2) {
+                        blockedDummyScroll = true
+                        return
+                    }
+                    return origScrollTo.apply(this, arguments)
+                }
+                try {
+                    return origEnabledFloatingMatrixHeaders.apply(this, args)
+                } finally {
+                    window.scrollTo = origScrollTo
+                    if (blockedDummyScroll) {
+                        $(window).triggerHandler('scroll')
+                    }
+                }
+            }
+            window.enabledFloatingMatrixHeaders.__msPatched = true
+        }
+    }
+
+    const initModernSliders = () => {
+        patchFloatingMatrixScrollHack()
+        $('#questiontable div.slider').each(function () {
+            const $slider = $(this)
+            if ($slider.data('ms-slider-init')) return
+            $slider.data('ms-slider-init', true)
+
+            const $td = $slider.closest('td')
+            const fieldName = ($slider.attr('id') || '').replace(/^slider-/, '')
+            const $sldrParent = $slider.closest('table.sldrparent, td.data, tr')
+            const $numInput = (fieldName ? $sldrParent.find(`input[name="${fieldName}"]`) : $()).add($sldrParent.find('input.sldrnum')).first()
+            const $handle = $slider.find('.ui-slider-handle').first()
+            if (!$handle.length) return
+
+            // Prevent jQuery UI's handle.focus(), enableSldr focus(), or <a href="#"> drag from scrolling the page
+            [$slider[0], $handle[0], $numInput[0]].forEach((el) => {
+                if (el && typeof el.focus === 'function') {
+                    const origFocus = el.focus.bind(el)
+                    el.focus = (opts) => {
+                        try { origFocus({ ...(opts && typeof opts === 'object' ? opts : {}), preventScroll: true }) } catch (e) { origFocus() }
+                    }
+                }
+            })
+            $handle.attr('draggable', 'false').on('click dragstart', (e) => e.preventDefault())
+
+            const $fill = $('<div class="ms-slider-fill" aria-hidden="true"></div>')
+            $slider.prepend($fill)
+
+            const $badge = $('<span class="ms-slider-badge" aria-hidden="true"></span>')
+            $handle.append($badge)
+
+            // Position vertical slider pill away from the labels (labels on right -> pill on left)
+            if ($slider.hasClass('ui-slider-vertical')) {
+                const hasLeftLabels = $sldrParent.find('table.sliderlabels.left-vertical').length > 0
+                $slider.addClass(hasLeftLabels ? 'ms-slider-labels-left' : 'ms-slider-labels-right')
+            }
+
+            const syncSliderUI = (forceTouched, uiValue) => {
+                const isVertical = $slider.hasClass('ui-slider-vertical')
+                let rawVal = $numInput.length ? ($numInput.val() || '').trim() : ''
+                let isTouched = forceTouched || rawVal !== ''
+                let pct
+                if (uiValue !== undefined && uiValue !== null && uiValue !== '') {
+                    const min = parseFloat($slider.attr('data-min') ?? $slider.slider('option', 'min') ?? 0)
+                    const max = parseFloat($slider.attr('data-max') ?? $slider.slider('option', 'max') ?? 100)
+                    pct = max > min ? ((parseFloat(uiValue) - min) / (max - min)) * 100 : 0
+                } else {
+                    let posStyle = isVertical ? ($handle[0].style.bottom || '0%') : ($handle[0].style.left || '0%')
+                    pct = parseFloat(posStyle)
+                }
+                if (isNaN(pct)) pct = 0
+                pct = Math.max(0, Math.min(100, pct))
+
+                if (isTouched) {
+                    $slider.removeClass('ms-slider-untouched').addClass('ms-slider-touched')
+                    $fill.css(isVertical ? 'height' : 'width', `${pct}%`)
+                    let displayVal = (uiValue !== undefined && uiValue !== null && uiValue !== '') ? uiValue : (rawVal !== '' ? rawVal : Math.round(pct))
+                    $badge.text(displayVal)
+                } else {
+                    $slider.removeClass('ms-slider-touched').addClass('ms-slider-untouched')
+                    $fill.css(isVertical ? 'height' : 'width', '0%')
+                    $badge.text('')
+                }
+            }
+
+            // Enable REDCap slider once on init (with ev='init' so it stays untouched/empty) and remove inline
+            // onmousedown="enableSldr(...)" so REDCap never re-initializes .slider() mid-drag
+            if ($td.length && $td.attr('data-slider-editable') === '1' && fieldName) {
+                $td.removeAttr('onmousedown')
+                if ($slider.hasClass('ui-slider-disabled') && typeof window.enableSldr === 'function') {
+                    try {
+                        window.enableSldr(fieldName, 'init')
+                        $slider.attr('modified', '1')
+                    } catch (err) {}
+                }
+            }
+
+            syncSliderUI(false)
+
+            if ($td.length) {
+                $td[0].addEventListener('touchmove', (e) => {
+                    if ($slider.hasClass('ms-slider-active')) e.preventDefault()
+                }, { passive: false })
+            }
+
+            $slider.on('slide slidechange', function (event, ui) {
+                const val = ui && ui.value !== undefined ? ui.value : ($numInput.val() || '')
+                syncSliderUI(true, val)
+            })
+
+            let isDraggingSlider = false
+            const preventDragScrollSideEffects = (e) => {
+                if (isDraggingSlider) e.preventDefault()
+            }
+            document.addEventListener('selectstart', preventDragScrollSideEffects)
+            document.addEventListener('dragstart', preventDragScrollSideEffects)
+
+            $slider.on('mousedown touchstart', function () {
+                isDraggingSlider = true
+                $slider.addClass('ms-slider-active')
+                $('body').addClass('ms-slider-dragging')
+            })
+            $(document).on('mouseup touchend touchcancel', function () {
+                if (!isDraggingSlider) return
+                isDraggingSlider = false
+                $slider.removeClass('ms-slider-active')
+                $('body').removeClass('ms-slider-dragging')
+            })
+
+            if ($numInput.length) {
+                $numInput.on('change input', () => syncSliderUI(false))
+            }
+
+            $td.on('click', 'a[onclick*="reset"]', () => {
+                setTimeout(() => syncSliderUI(false), 30)
+            })
+        })
+    }
+
+    // ─── Richer File Upload Drag-and-Drop Cards (Direct Native File Picker) ─
+    const initModernFileUploads = () => {
+        $('#questiontable .fileupload-container[data-file-type="file"]').each(function () {
+            const $container = $(this)
+            if ($container.data('ms-upload-init')) return
+            $container.data('ms-upload-init', true)
+
+            const fieldName = ($container.attr('id') || '').replace(/^fileupload-container-/, '')
+            if (!fieldName) return
+
+            const $link = $container.find('a.fileuploadlink').first()
+            if ($link.length) {
+                // Remove inline filePopUp() modal trigger so clicking opens native file picker directly
+                $link.removeAttr('onclick')
+                if (!$link.find('.ms-upload-hint').length) {
+                    $link.append('<span class="ms-upload-hint">Drag &amp; drop a file here, or click to browse</span>')
+                }
+            }
+
+            const $nativePicker = $('<input type="file" class="ms-hidden-file-input" style="position:fixed !important;left:-9999px !important;top:-9999px !important;opacity:0 !important;width:1px !important;height:1px !important;" tabindex="-1" aria-hidden="true">')
+            const $spinner = $('<div class="ms-upload-spinner" aria-live="polite"><span class="ms-spinner-ring" aria-hidden="true"></span><span>Uploading...</span></div>')
+            $container.append($spinner)
+            $('body').append($nativePicker)
+            $nativePicker.on('click', (e) => e.stopPropagation())
+
+            const triggerSilentUpload = (fileList) => {
+                if (!fileList || !fileList.length) return
+                $container.addClass('ms-upload-uploading')
+                $('body').addClass('ms-silent-upload-dialog')
+
+                try {
+                    if (typeof window.filePopUp === 'function') {
+                        window.filePopUp(fieldName, 0)
+                    }
+                } catch (err) {}
+
+                setTimeout(() => {
+                    const modalInput = document.querySelector('#file_upload input[name="myfile"], #f1_upload_form input[name="myfile"]')
+                    if (modalInput) {
+                        try {
+                            const dt = new DataTransfer()
+                            dt.items.add(fileList[0])
+                            modalInput.files = dt.files
+                            $(modalInput).trigger('change')
+                            if (typeof window.uploadFilePreProcess === 'function') {
+                                window.uploadFilePreProcess()
+                            }
+                        } catch (err) {
+                            $('body').removeClass('ms-silent-upload-dialog')
+                            $container.removeClass('ms-upload-uploading')
+                        }
+                    } else {
+                        $('body').removeClass('ms-silent-upload-dialog')
+                        $container.removeClass('ms-upload-uploading')
+                    }
+                }, 30)
+
+                // Safety reveal if REDCap keeps the dialog open due to validation error
+                setTimeout(() => {
+                    if ($('#file_upload').is(':visible') && $('body').hasClass('ms-silent-upload-dialog')) {
+                        $('body').removeClass('ms-silent-upload-dialog')
+                        $container.removeClass('ms-upload-uploading')
+                    }
+                }, 3000)
+            }
+
+            const syncUploadState = () => {
+                const $dl = $container.find('a.filedownloadlink')
+                const hasFile = $dl.length > 0 && $dl.is(':visible') && ($dl.text() || '').trim() !== ''
+                $container.toggleClass('ms-upload-has-file', hasFile)
+
+                const $curLink = $container.find('a.fileuploadlink').first()
+                if ($curLink.length) {
+                    if ($curLink.attr('onclick')) {
+                        $curLink.removeAttr('onclick')
+                    }
+                    if (!hasFile && !$curLink.find('.ms-upload-hint').length) {
+                        $curLink.append('<span class="ms-upload-hint">Drag &amp; drop a file here, or click to browse</span>')
+                    }
+                }
+
+                if (hasFile) {
+                    $container.removeClass('ms-upload-uploading')
+                    $('body').removeClass('ms-silent-upload-dialog')
+                }
+            }
+
+            syncUploadState()
+
+            $(document).on('dialogclose', '#file_upload', () => {
+                $('body').removeClass('ms-silent-upload-dialog')
+                $container.removeClass('ms-upload-uploading')
+            })
+
+            $nativePicker.on('change', function () {
+                if (this.files && this.files.length) {
+                    triggerSilentUpload(this.files)
+                }
+            })
+
+            // Clicking the card or upload link opens the native OS file picker directly
+            $container.on('click', (e) => {
+                if ($(e.target).closest('a:not(.fileuploadlink)').length) return
+                e.preventDefault()
+                e.stopPropagation()
+                $nativePicker.val('')
+                $nativePicker[0].click()
+            })
+
+            // Real drag-and-drop support: silently uploads dropped file without showing modal
+            $container.on('dragenter dragover', (e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                $container.addClass('ms-upload-dragover')
+            })
+            $container.on('dragleave drop', (e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                $container.removeClass('ms-upload-dragover')
+            })
+            $container.on('drop', (e) => {
+                const files = e.originalEvent && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files
+                if (files && files.length) {
+                    triggerSilentUpload(files)
+                }
+            })
+
+            const observer = new MutationObserver(() => syncUploadState())
+            observer.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] })
+        })
+    }
+
+    initMobileMatrixLabels()
+    setTimeout(initModernSliders, 150)
+    initModernFileUploads()
 
 })

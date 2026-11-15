@@ -15,15 +15,25 @@ class ModernSurvey extends AbstractExternalModule
     private $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     private $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
     private $surveyAssetsInjected = false;
+    private $surveyClientJsInjected = false;
     private $surveyCustomCss = null;
 
     public function redcap_every_page_top($project_id)
     {
         if ($this->isPage('Surveys/edit_info.php') || $this->isPage('Surveys/create_survey.php')) {
             $this->injectSurveySettingsAssets();
-        } elseif (($this->isPage('surveys/index.php') || $this->isPage('Surveys/index.php')) && !empty($_GET['s']) && $project_id) {
+        } elseif (($this->isPage('surveys/index.php') || $this->isPage('Surveys/index.php')) && (!empty($_GET['s']) || !empty($_GET['sq'])) && $project_id) {
             $customCss = $this->getSurveyCustomCss($project_id);
             $this->injectSurveyClientAssets($customCss, true);
+        }
+    }
+
+    public function redcap_every_page_footer($project_id)
+    {
+        if ($this->surveyAssetsInjected && !$this->surveyClientJsInjected && ($this->isPage('surveys/index.php') || $this->isPage('Surveys/index.php'))) {
+            $this->surveyClientJsInjected = true;
+            $clientJsUrl = $this->getUrl('survey_client.js') . '&v=' . @filemtime($this->getSafePath('survey_client.js'));
+            echo "<script type='text/javascript' src='{$clientJsUrl}'></script>\n";
         }
     }
 
@@ -50,8 +60,11 @@ class ModernSurvey extends AbstractExternalModule
             ]);
             echo "<script type='text/javascript'>window.msSurveyPageInfo = {$pageInfoJson};</script>\n";
         }
-        $clientJsUrl = $this->getUrl('survey_client.js');
-        echo "<script type='text/javascript' src='{$clientJsUrl}'></script>\n";
+        if (!$this->surveyClientJsInjected) {
+            $this->surveyClientJsInjected = true;
+            $clientJsUrl = $this->getUrl('survey_client.js') . '&v=' . @filemtime($this->getSafePath('survey_client.js'));
+            echo "<script type='text/javascript' src='{$clientJsUrl}'></script>\n";
+        }
     }
 
     public function redcap_module_ajax($action, $payload, $project_id)
@@ -77,6 +90,11 @@ class ModernSurvey extends AbstractExternalModule
                 "SELECT s.custom_css FROM redcap_surveys_participants p INNER JOIN redcap_surveys s ON s.survey_id = p.survey_id WHERE p.hash = ? AND s.project_id = ? LIMIT 1",
                 [$_GET['s'], $project_id]
             );
+        } elseif (!empty($_GET['sq'])) {
+            $result = $this->query(
+                "SELECT custom_css FROM redcap_surveys WHERE project_id = ? AND custom_css LIKE '%Modern Survey%' ORDER BY survey_id ASC LIMIT 1",
+                [$project_id]
+            );
         } else {
             $result = null;
         }
@@ -94,7 +112,7 @@ class ModernSurvey extends AbstractExternalModule
         $this->surveyAssetsInjected = true;
 
         $fontsCssUrl = $this->getUrl('fonts/fonts.css');
-        $clientCssUrl = $this->getUrl('css/survey_client.css');
+        $clientCssUrl = $this->getUrl('css/survey_client.css') . '&v=' . @filemtime($this->getSafePath('css/survey_client.css'));
         $criticalCss = '';
         if (preg_match('/(:root\s*\{[^}]+\})/s', $customCss, $rootMatches)) {
             $criticalCss .= $rootMatches[1] . "\n";
