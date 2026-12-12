@@ -412,7 +412,14 @@ $(() => {
                 const $r = $(this)
                 const id = $r.attr('id') || ''
                 if (id.endsWith('_complete-tr')) return false
-                if ($r.css('display') === 'none' || $r.hasClass('hidden')) return false
+                if (
+                    $r.css('display') === 'none' ||
+                    $r.hasClass('hidden') ||
+                    $r.hasClass('hide') ||
+                    $r.hasClass('row-field-embedded') ||
+                    $r.hasClass('@HIDDEN') ||
+                    $r.hasClass('@HIDDEN-SURVEY')
+                ) return false
                 // Exclude descriptive-only rows that have no answerable controls
                 const hasControl = $r.find('input:not([type="hidden"]), select, textarea, .fileuploadlink, .fileupload-container').length > 0
                 return hasControl

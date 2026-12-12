@@ -1506,7 +1506,7 @@ button[name="submit-btn-savereturnlater"]:hover,
   }
   #questiontable,
   #questiontable > tbody,
-  #questiontable > tbody > tr:not(.surveysubmit) {
+  #questiontable > tbody > tr:where(:not(.surveysubmit):not(.\@HIDDEN):not(.\@HIDDEN-SURVEY):not(.hidden):not(.hide):not(.row-field-embedded):not([id$="-mtxhdr-tr"]):not(.matrixhdr):not([style*="display: none" i]):not([style*="display:none" i])) {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -1547,7 +1547,19 @@ button[name="submit-btn-savereturnlater"]:hover,
   }
 }
 
-/* Explicitly ensure REDCap hidden choices remain completely hidden when enhanced choices are enabled */
+/* Explicitly ensure REDCap hidden rows, action tags, branching logic, embedded fields, and hidden choices remain completely hidden */
+#questiontable > tbody > tr.\@HIDDEN,
+#questiontable > tbody > tr.\@HIDDEN-SURVEY,
+#questiontable > tbody > tr.hidden,
+#questiontable > tbody > tr.hide,
+#questiontable > tbody > tr.row-field-embedded,
+#questiontable > tbody > tr[style*="display: none" i],
+#questiontable > tbody > tr[style*="display:none" i],
+#questiontable .rc-field-embed.hide,
+#questiontable .rc-field-embed.\@HIDDEN,
+#questiontable .rc-field-embed.\@HIDDEN-SURVEY,
+#questiontable .rc-field-embed[style*="display: none" i],
+#questiontable .rc-field-embed[style*="display:none" i],
 #questiontable .choicevert.hidden,
 #questiontable .choicehoriz.hidden,
 .choicevert.hidden,
@@ -2537,9 +2549,11 @@ body:has(.modern-survey-ready) .ui-widget-overlay {
    1. Mobile-Responsive Matrix Cards (<= 768px)
    ========================================================================== */
 @media screen and (max-width: 768px) {
+  #questiontable > tbody > tr[id$="-mtxhdr-tr"],
   #questiontable tr[id$="-mtxhdr-tr"],
   #questiontable tr[id$="-mtxhdr-tr"] td,
   #questiontable table.headermatrix,
+  #questiontable > tbody > tr.matrixhdr,
   #questiontable tr.matrixhdr,
   #questiontable tr.matrixhdr td,
   .floatMtxHdr,
@@ -2547,8 +2561,8 @@ body:has(.modern-survey-ready) .ui-widget-overlay {
     display: none !important;
   }
 
-  #questiontable > tbody > tr.mtxfld,
-  #questiontable > tbody > tr.matrix-row {
+  #questiontable > tbody > tr.mtxfld:where(:not(.\@HIDDEN):not(.\@HIDDEN-SURVEY):not(.hidden):not(.hide):not(.row-field-embedded):not([style*="display: none" i]):not([style*="display:none" i])),
+  #questiontable > tbody > tr.matrix-row:where(:not(.\@HIDDEN):not(.\@HIDDEN-SURVEY):not(.hidden):not(.hide):not(.row-field-embedded):not([style*="display: none" i]):not([style*="display:none" i])) {
     display: block !important;
     margin: 10px 14px !important;
     padding: 12px 14px !important;
